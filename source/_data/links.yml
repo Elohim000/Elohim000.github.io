@@ -1,0 +1,17 @@
+# These are one-way recommendations, not reciprocal links.
+# Small first-letter badges are local category artwork, not author avatars.
+- links_category: 喜欢的博客 · 单向推荐
+  has_thumbnail: false
+  list:
+    - name: bisucrose
+      link: https://bisucrose.github.io/
+      description: 数码与系统
+      avatar: /img/site-links/bisucrose.svg
+    - name: Demius
+      link: https://blog.demius.tech/
+      description: 代码与设计
+      avatar: /img/site-links/demius.svg
+    - name: 栀海
+      link: https://www.zhihaisblog.top/
+      description: 技术与折腾
+      avatar: /img/site-links/zhihai.svg

@@ -1,0 +1,142 @@
+# Redefine 2.9.0 — Elohim000 overrides. No edits to the installed theme.
+info:
+  title: Elohim的小屋
+  author: Elohim000
+  url: https://elohim000.github.io
+  subtitle: 课程笔记、技术折腾与日常
+defaults:
+  favicon: /img/favicon.png
+  avatar: /img/touxiang.jpg
+colors:
+  primary: "#276c8b"
+global:
+  single_page: true
+  preloader:
+    enable: true
+    custom_message: Elohim的小屋
+    opening_lines:
+      - "总有些惊奇的际遇"
+      - "比方说当我遇见你"
+  website_counter:
+    enable: false
+  open_graph:
+    image: /img/wallpapers/cover-sea.jpg
+    description: 课程笔记、技术折腾与日常
+home_banner:
+  enable: true
+  style: fixed
+  image:
+    light: /img/wallpapers/cover-sea.jpg
+    dark: /img/beijing3.jpg
+  title: Elohim的小屋
+  text_color:
+    light: "#fffdf8"
+    dark: "#fcf3e4"
+  subtitle:
+    text:
+      - 即使没有太阳，我的心中依旧天光乍现。
+      - 卷，都卷，卷点好啊/(ㄒoㄒ)/~~
+    hitokoto:
+      enable: false
+    loop: true
+    starting_delay: 740
+    typing_speed: 108
+    backing_speed: 67
+    backing_delay: 2540
+  social_links:
+    enable: true
+    links:
+      - icon: github
+        url: https://github.com/Elohim000
+      - name: email
+        icon: qq
+        url: "mailto:1933463088@qq.com"
+      # Clear the theme's third, demo mail link when Hexo merges arrays.
+      - icon: email
+        url: ''
+    qrs: []
+navbar:
+  color:
+    left: "#eef6f8"
+    right: "#dbe9f2"
+    transparency: 94
+  links:
+    Home:
+      path: /
+      icon: fa-solid fa-house
+    归档:
+      path: /archives/
+      icon: fa-solid fa-box-archive
+    相册:
+      path: /gallery/
+      icon: fa-regular fa-images
+    书签:
+      path: /bookmarks/
+      icon: fa-solid fa-bookmark
+    关于:
+      path: /about/
+      icon: fa-solid fa-user
+  search:
+    enable: true
+    preload: false
+home:
+  sidebar:
+    enable: true
+    position: left
+    first_item: info
+    links:
+      分类:
+        path: /categories/
+        icon: fa-solid fa-folder-open
+      标签:
+        path: /tags/
+        icon: fa-solid fa-tags
+page_templates:
+  friends_column: 3
+comment:
+  enable: false
+footer:
+  # Earliest verifiable site record: initial commit 40e95af, not a confirmed deployment.
+  start: '2026-05-16T23:41:15+08:00'
+  runtime: true
+  customize: ''
+plugins:
+  # Media below is authorized for this public site.
+  aplayer:
+    enable: true
+    type: fixed
+    audios:
+      - name: "小宇"
+        artist: "蓝心羽"
+        url: "/media/music/xiaoyu.mp3"
+        cover: "/img/wallpapers/cover-sea.jpg"
+        lrc: "/media/music/xiaoyu.lrc"
+        theme: "#307a8b"
+      - name: "稳稳的幸福"
+        artist: "陈奕迅"
+        url: "/media/music/wenwen-de-xingfu.mp3"
+        cover: "/img/wallpapers/cover-sea.jpg"
+        lrc: "/media/music/wenwen-de-xingfu.lrc"
+        theme: "#307a8b"
+      - name: "デート"
+        artist: "RADWIMPS"
+        url: "/media/music/date.mp3"
+        cover: "/img/wallpapers/cover-sea.jpg"
+        lrc: ""
+        theme: "#307a8b"
+        instrumental: true
+  # Hide Redefine's RSS toolbar button. _config.yml still generates Atom.
+  feed:
+    enable: false
+cdn:
+  enable: false
+inject:
+  enable: true
+  head:
+    - '<link rel="stylesheet" href="/css/redefine-elo.css">'
+    - '<script defer src="/js/redefine-elo-nav.js"></script>'
+    - '<script defer src="/js/redefine-elo-home.js"></script>'
+    - '<link rel="stylesheet" href="/css/redefine-elo-toc.css">'
+    - '<script defer src="/js/redefine-elo-toc.js"></script>'
+    - '<script defer src="/js/redefine-elo-toc-panel.js"></script>'
+    - '<script defer src="/js/redefine-elo-post-entry.js"></script>'

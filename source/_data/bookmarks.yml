@@ -1,0 +1,20 @@
+# Redefine 2.9.0 native Bookmarks: groups and verified destinations only.
+- category: 校园
+  icon: fa-location-dot
+  items:
+    - name: 交大活点地图
+      link: /campus-map/
+      description: 查找兴庆校区地点和设施。
+      image: /img/favicon.png
+
+- category: 建站
+  icon: fa-book-open
+  items:
+    - name: Hexo 官方文档
+      link: https://hexo.io/zh-cn/docs/
+      description: Hexo 安装、写作与部署指南。
+      image: /images/bookmark-placeholder.svg
+    - name: Redefine 主题文档
+      link: https://redefine-docs.ohevan.com/zh/docs
+      description: 主题配置、页面模板与写作组件。
+      image: /images/redefine-logo.svg

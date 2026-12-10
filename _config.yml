@@ -30,6 +30,7 @@ i18n_dir: :lang
 skip_render:
   - "js/**"
   - "files/**"
+  - "campus-map/**"
 
 # Writing
 new_post_name: :title.md
@@ -85,7 +86,7 @@ exclude:
 ignore:
 
 # Extensions
-theme: butterfly
+theme: redefine
 
 # Pandoc markdown renderer with native math support
 pandoc:
@@ -100,6 +101,7 @@ mathjax:
 # Keep local search and feeds lightweight for long, formula-heavy posts.
 search:
   path: search.xml
+  template: site-layout/search.xml
   field: post
   content: false
 

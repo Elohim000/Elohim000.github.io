@@ -22,10 +22,10 @@ Hi，我是 **Elohim000**。
 
 ### 关于本站
 
-本站使用 [Hexo](https://hexo.io) 框架 + [Butterfly](https://butterfly.js.org) 主题搭建，托管于 GitHub Pages。
+本站使用 [Hexo](https://hexo.io) 框架 + [Redefine](https://redefine-docs.ohevan.com/) 主题搭建，托管于 GitHub Pages。
 
-- 左侧栏可以看到最近文章、分类标签
-- 顶部导航可进入归档、标签、分类和关于页面
+- 首页左侧栏可查看文章、分类和标签的数量
+- 顶部导航可进入归档、相册、交大活点地图和关于页面
 - 文章会按分类和标签归档，方便之后查找
 
 ### 联系我

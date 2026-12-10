@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<search>
+{% for p in posts.toArray() %}
+{% if p.indexing == undefined or p.indexing %}
+<entry>
+<title>{{ p.title | escape }}</title>
+<url>{{ (url + p.path) | uriencode | escape }}</url>
+<content>{% for c in p.categories.toArray() %}{{ c.name | escape }} {% endfor %}{% for t in p.tags.toArray() %}{{ t.name | escape }} {% endfor %}</content>
+</entry>
+{% endif %}
+{% endfor %}
+</search>

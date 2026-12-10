@@ -27,6 +27,7 @@
     "hexo-server": "^3.0.0",
     "hexo-theme-butterfly": "^5.5.5",
     "hexo-theme-landscape": "^1.0.0",
+    "hexo-theme-redefine": "2.9.0",
     "hexo-wordcount": "^6.0.1",
     "typed.js": "^3.0.0"
   }

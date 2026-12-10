@@ -1,0 +1,17 @@
+# Published site artwork, not photos taken by the site owner.
+# Append only images approved for public posting. Paths are same-origin.
+- image: /img/wallpapers/cover-sea.jpg
+  title: 海天之间
+  description: 站内封面插画 · 一叶小帆与海上的晚霞
+  width: 1920
+  height: 1080
+- image: /img/wallpapers/cover-anime.jpg
+  title: 夏日草坡
+  description: 站内封面插画 · 晴空、积云与草坡上的小新
+  width: 1920
+  height: 1080
+- image: /img/wallpapers/cover-chiikawa.jpg
+  title: 浅蓝色的朋友们
+  description: 站内封面插画 · 浅色日常的一角
+  width: 1920
+  height: 1416
