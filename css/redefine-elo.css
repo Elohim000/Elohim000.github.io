@@ -1,0 +1,199 @@
+/* Redefine owns the page layout, navigation components, cards and articles.
+   Local overrides are restricted to the wordmark, palette, and affordances. */
+@font-face {
+  font-family:"Elo Sea Cover Serif";
+  src:url("/fonts/elo-sea-cover-serif.woff2") format("woff2");
+  font-weight:580;
+  font-style:normal;
+  font-display:swap;
+}
+
+:root {--elo-wordmark:"Elo Sea Cover Serif","Noto Serif SC","Songti SC",Georgia,serif}
+/* Version 2.9 uses one primary config color for both modes. In dark mode use
+   a lifted ocean accent, shared by the actual native hover and pager rules. */
+html.dark {--primary-color:#8cc9e4}
+
+html .navbar-container {
+  --elo-nav-ink:#233d4b;
+  --elo-nav-accent:#174968;
+  --elo-nav-focus:#246c8d;
+  --elo-nav-surface:#f4f8fa;
+  --elo-nav-glass:rgba(18,43,67,.25);
+  --elo-nav-divider:rgba(43,73,91,.16);
+  --elo-nav-glass-divider:rgba(240,250,255,.24);
+  background:var(--elo-nav-surface);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  box-shadow:inset 0 -1px var(--elo-nav-divider);
+}
+html.dark .navbar-container {
+  --elo-nav-ink:#dce7ee;
+  --elo-nav-accent:#bfe7f7;
+  --elo-nav-focus:var(--primary-color);
+  --elo-nav-surface:#192634;
+  --elo-nav-glass:rgba(14,26,43,.24);
+  --elo-nav-divider:rgba(184,213,233,.16);
+  --elo-nav-glass-divider:rgba(218,235,247,.2);
+}
+body:not(.navbar-shrink):not(.navbar-drawer-show) .navbar-container:has(>.has-home-banner) {
+  --elo-nav-ink:#f9fcff;
+  --elo-nav-accent:#ffffff;
+  --elo-nav-focus:#fff;
+  --primary-color:#f9fcff;
+  background:var(--elo-nav-glass);
+  text-shadow:0 1px 3px #0b1e35d9;
+  -webkit-backdrop-filter:blur(13px) saturate(120%);
+  backdrop-filter:blur(13px) saturate(120%);
+  box-shadow:inset 0 -1px var(--elo-nav-glass-divider);
+}
+body:not(.navbar-shrink):not(.navbar-drawer-show) .navbar-container:has(>.has-home-banner) .search-popup-trigger i {color:var(--elo-nav-ink)!important}
+html .navbar-container>.navbar-drawer {
+  background:var(--elo-nav-surface);
+  color:var(--elo-nav-ink);
+}
+.navbar-container .navbar-content .left .logo-title,
+.navbar-container .navbar-content .left .logo-title h1 {
+  font-family:var(--elo-wordmark);
+  font-size:clamp(1.45rem,2.15vw,1.9rem);
+  font-weight:580;
+  line-height:1.2;
+  letter-spacing:.018em;
+  white-space:nowrap;
+  color:var(--elo-nav-ink);
+}
+.home-banner-container .elo-site-wordmark {
+  display:block;
+  max-width:calc(100vw - 34px);
+  font-family:var(--elo-wordmark);
+  font-size:clamp(2.35rem,4.65vw,4.22rem);
+  font-weight:580;
+  line-height:1.18;
+  letter-spacing:.036em;
+  color:inherit;
+  text-shadow:0 2px 8px #0d28478c,0 7px 25px #0c254537;
+}
+.home-banner-container .description>p {text-shadow:0 2px 7px #142e4d9c}
+
+.navbar-container .navbar-content .desktop .navbar-list {gap:clamp(14px,1.62vw,23px)}
+.navbar-container .navbar-content .desktop .navbar-item>a {
+  display:flex;
+  align-items:center;
+  gap:.36em;
+  min-height:36px;
+  padding-inline:6px;
+  border-radius:8px;
+  white-space:nowrap;
+  color:var(--elo-nav-ink);
+}
+.navbar-container .navbar-content .desktop .navbar-item>a i,
+.navbar-container .navbar-content .desktop .navbar-item.search i,
+.navbar-container .navbar-content .mobile [data-elo-nav-action] i {color:inherit}
+.navbar-container .navbar-content .desktop .navbar-item>a:is(.active,:hover,:focus-visible) {color:var(--elo-nav-accent)}
+.navbar-container .navbar-content .desktop .navbar-item.search {
+  margin-left:8px;
+  color:var(--elo-nav-ink);
+}
+.navbar-container .navbar-content .mobile [data-elo-nav-action] {color:var(--elo-nav-ink)}
+.navbar-container .navbar-content .mobile .navbar-bar-middle,
+.navbar-container .navbar-content .mobile .navbar-bar-middle::before,
+.navbar-container .navbar-content .mobile .navbar-bar-middle::after {background:var(--elo-nav-ink)}
+.navbar-drawer-show .navbar-container .navbar-content .mobile .navbar-bar-middle {background:transparent}
+.navbar-container .navbar-content .desktop .navbar-item>a:focus-visible::after {
+  opacity:1;
+  transform:translate3d(-50%,0,0);
+}
+.navbar-container :is(.logo-title,.navbar-item>a,[data-elo-nav-action],.navbar-drawer a):focus-visible {
+  outline:2px solid var(--elo-nav-focus);
+  outline-offset:3px;
+  border-radius:8px;
+}
+
+/* Use two genuine local sources through Redefine's fixed wrapper. Its own
+   scroll handler still blurs that wrapper; changes below only frame the art. */
+.home-banner-background {background-color:#548aac}
+html.dark .home-banner-background {background-color:#2b455d}
+@media(max-width:768px) {
+  .navbar-container .navbar-content .mobile [data-elo-nav-action] {
+    width:41px;
+    height:41px;
+    margin-left:3px;
+  }
+  .navbar-container .navbar-content .mobile [data-elo-nav-action]:first-child {margin-left:0}
+  .home-banner-background img:first-of-type {object-position:65% center}
+  .home-banner-background img:last-of-type {object-position:40% center}
+}
+@media(max-width:480px) {
+  .home-banner-container .description>p {
+    max-width:calc(100vw - 36px);
+    text-wrap:balance;
+  }
+  .home-banner-container .description>p :is(#subtitle,.typed-cursor,.elo-static-subtitle) {
+    font-size:clamp(.91rem,4.06vw,1.12rem);
+    line-height:1.52;
+  }
+}
+
+/* The theme's avatar size/frame stays intact; do not distort the owner's photo. */
+.sidebar-content .avatar img,
+.article-content-container .article-header .avatar img {object-fit:cover;object-position:center}
+mjx-container[display="true"] {max-width:100%;overflow-x:auto;overflow-y:hidden}
+#masonry-container .image-title,#masonry-container .image-description {pointer-events:none}
+
+.elo-static-subtitle {
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  margin:-1px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+.home-banner-container [onclick="scrollToMain()"]:focus-visible,
+.home-banner-container .social-contacts a:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+@media (prefers-reduced-motion:reduce) {
+  .home-banner-container #subtitle,
+  .home-banner-container .typed-cursor {display:none!important}
+  .home-banner-container .elo-static-subtitle {
+    position:static!important;
+    width:auto!important;
+    height:auto!important;
+    margin:0!important;
+    overflow:visible!important;
+    clip-path:none;
+    white-space:normal;
+  }
+}
+
+/* The stock down arrow is back at the bottom-left. Give the private dock
+   initial clearance; the small home script releases it once there is no overlap. */
+.elo-home ~ #aplayer.aplayer-fixed {--elo-home-dock-lift:calc(4.4rem + env(safe-area-inset-bottom))}
+
+/* The upstream fixed widget is hidden on mobile and at the very top/bottom.
+   Preserve the official APlayer controls, but keep them reachable here. */
+#aplayer.aplayer.aplayer-fixed {
+  --elo-dock-left:max(12px,env(safe-area-inset-left));
+  --elo-dock-bottom:max(.92rem,calc(env(safe-area-inset-bottom) + .55rem),var(--elo-home-dock-lift,0px));
+  --elo-dock-width:min(360px,calc(100vw - 2 * var(--elo-dock-left)));
+  display:block;
+  left:var(--elo-dock-left);
+  bottom:var(--elo-dock-bottom);
+  right:auto;
+  width:var(--elo-dock-width);
+  max-width:var(--elo-dock-width);
+  opacity:1;
+  pointer-events:auto;
+  z-index:1003;
+}
+#aplayer.aplayer.aplayer-fixed .aplayer-body {
+  left:var(--elo-dock-left);
+  bottom:var(--elo-dock-bottom);
+  right:auto;
+  max-width:var(--elo-dock-width);
+  width:var(--elo-dock-width);
+}
+#aplayer.aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-body {box-sizing:border-box}
+#aplayer.aplayer.aplayer-fixed.aplayer-narrow {width:66px}
+#aplayer.aplayer.aplayer-fixed .aplayer-miniswitcher {opacity:1}
+#aplayer.aplayer.aplayer-fixed .aplayer-list {max-width:var(--elo-dock-width)}
+body.navbar-drawer-show #aplayer.aplayer.aplayer-fixed {display:none}

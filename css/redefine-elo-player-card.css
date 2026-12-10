@@ -1,0 +1,414 @@
+/* A compact surface over the real Redefine / APlayer controls. The narrow dock
+   above is deliberately unchanged. The slightly opaque surface stays legible
+   over both the sea illustration and the reading cards. */
+#aplayer.aplayer-fixed:not(.aplayer-narrow) {
+  --elo-dock-width:min(316px,calc(100vw - 2 * var(--elo-dock-left)));
+  --ap-paper-a:#f1f8fbfa;
+  --ap-paper-b:#e4eff4f8;
+  --ap-ink:#1b3847;
+  --ap-muted:#4d6975;
+  --ap-line:#87a9b34b;
+  --ap-accent:#22668b;
+  --ap-on-accent:#fff;
+  --ap-hover:#dcebf0;
+  --ap-current:#d2e8f1;
+  --ap-rail:#698696;
+  --ap-buffer:#617f90;
+  --ap-shadow:0 12px 30px #142f4433,0 2px 6px #1329381e;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  box-sizing:border-box;
+  padding:11px;
+  border:0;
+  border-radius:16px;
+  color:var(--ap-ink);
+  background:linear-gradient(150deg,var(--ap-paper-a),var(--ap-paper-b));
+  backdrop-filter:blur(8px);
+  box-shadow:var(--ap-shadow);
+}
+.dark #aplayer.aplayer-fixed:not(.aplayer-narrow) {
+  --ap-paper-a:#213640fa;
+  --ap-paper-b:#182c36f9;
+  --ap-ink:#edf7fa;
+  --ap-muted:#b4cbd6;
+  --ap-line:#7da5b64a;
+  --ap-accent:#8ed0ed;
+  --ap-on-accent:#173343;
+  --ap-hover:#2d4755;
+  --ap-current:#304f60;
+  --ap-rail:#6b8290;
+  --ap-buffer:#7795a6;
+  --ap-shadow:0 13px 32px #0005,0 2px 6px #0004;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow)>.aplayer-body {
+  position:relative;
+  inset:auto;
+  order:0;
+  z-index:auto;
+  /* The native fixed player measures its boot-time mini width (66px) and
+     stores it inline. The card must own this width after expanding. */
+  width:100%!important;
+  max-width:none;
+  min-width:0;
+  display:grid;
+  grid-template-columns:50px minmax(0,1fr);
+  align-items:start;
+  column-gap:10px;
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  border-radius:0;
+  background:none;
+  transition:none;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-pic {
+  float:none;
+  box-sizing:border-box;
+  width:50px;
+  height:50px;
+  margin:1px 0 0;
+  border:0;
+  border-radius:9px;
+  overflow:hidden;
+  background-color:var(--ap-current);
+  box-shadow:0 2px 7px #203f4e28;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-pic .aplayer-button {opacity:.78}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-pic:hover .aplayer-button {opacity:1}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-info {
+  display:block;
+  min-width:0;
+  width:auto;
+  height:auto;
+  box-sizing:border-box;
+  margin:0;
+  padding:1px 0 0;
+  border:0;
+  border-radius:0;
+  background:none;
+  backdrop-filter:none;
+  transform:none;
+  white-space:normal;
+  color:var(--ap-ink);
+  transition:none;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-music {
+  display:grid;
+  gap:2px;
+  width:auto;
+  height:auto;
+  min-width:0;
+  margin:0 33px 2px 0;
+  padding:0;
+  line-height:1.22;
+  white-space:normal;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-music .aplayer-title {
+  display:block;
+  width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:14px;
+  font-weight:650;
+  letter-spacing:.015em;
+  color:var(--ap-ink);
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-music .aplayer-author {
+  display:block;
+  width:100%;
+  margin:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:11px;
+  line-height:15px;
+  color:var(--ap-muted);
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-controller {
+  position:relative;
+  display:block;
+  width:100%;
+  height:55px;
+  box-sizing:border-box;
+  padding:31px 0 0;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-controller .aplayer-time {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:flex-start;
+  gap:2px;
+  box-sizing:border-box;
+  height:auto;
+  width:100%;
+  margin:0;
+  padding:0;
+  white-space:nowrap;
+  color:var(--ap-muted);
+  pointer-events:none;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time-inner {
+  position:absolute;
+  right:0;
+  bottom:5px;
+  display:block;
+  font-size:10px;
+  font-variant-numeric:tabular-nums;
+  line-height:14px;
+  color:var(--ap-muted);
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-controller .aplayer-bar-wrap {
+  position:relative;
+  display:block;
+  height:24px;
+  width:auto;
+  box-sizing:border-box;
+  margin:0 76px 0 0;
+  padding:9px 0;
+  pointer-events:auto;
+  touch-action:none;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-controller .aplayer-bar {
+  height:6px;
+  border-radius:999px;
+  background:var(--ap-rail);
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-controller .aplayer-bar .aplayer-loaded {
+  height:100%;border-radius:6px;background:var(--ap-buffer);
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-controller .aplayer-bar .aplayer-played {
+  height:100%;border-radius:6px;background:var(--ap-accent)!important;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-controller .aplayer-thumb {
+  position:absolute;
+  display:block;
+  width:12px;
+  height:12px;
+  top:50%;
+  right:0;
+  margin:0;
+  box-sizing:border-box;
+  transform:translate(50%,-50%);
+  background:var(--ap-accent)!important;
+  border:2px solid var(--ap-paper-a)!important;
+  border-radius:50%;
+  box-shadow:0 0 0 1px var(--ap-accent);
+  transition:none;
+  pointer-events:none;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon {
+  position:relative;
+  inset:auto;
+  display:inline-grid;
+  float:none;
+  flex:0 0 22px;
+  width:22px;
+  height:28px;
+  box-sizing:border-box;
+  margin:0;
+  padding:5px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  opacity:1;
+  color:var(--ap-muted);
+  pointer-events:auto;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon:focus-visible,
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-miniswitcher button:focus-visible,
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list li:focus-visible {
+  outline:2px solid var(--ap-accent);outline-offset:-2px;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon:hover {color:var(--ap-ink);background:var(--ap-hover)}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon svg {display:block;width:100%;height:100%}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon svg :is(path,circle) {fill:currentColor}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon-back {order:0}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon-play {
+  order:1;
+  flex-basis:26px;
+  align-self:flex-start;
+  width:26px;height:26px;
+  margin-top:1px;
+  padding:6px;
+  border-radius:50%;
+  background:var(--ap-accent);
+  color:var(--ap-on-accent);
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon-play:hover {background:var(--ap-accent);color:var(--ap-on-accent);filter:brightness(1.06)}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon-forward {order:2}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-volume-wrap {
+  order:3;flex:0 0 auto;display:inline-flex;height:28px;margin:0 0 0 1px;pointer-events:auto;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon-order {order:4}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon-loop {order:5}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon-menu {
+  order:6;
+  margin-left:auto;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon-lrc {order:7}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon-lrc-inactivity svg {opacity:.72}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-volume-bar-wrap {right:0;bottom:26px}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-volume-bar {background:var(--ap-rail)}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-volume {background:var(--ap-accent)!important}
+/* Keep the small rounded switch at the far top-right of the actual card.
+   The native chevron path is centered in its 32x32 viewBox; mirror just
+   its artwork, not the hit box, so it stays centered at every width. */
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-miniswitcher {
+  top:0;
+  right:0;
+  bottom:auto;
+  display:block;
+  width:25px;
+  height:25px;
+  border:0;
+  border-radius:8px;
+  background:var(--ap-hover);
+  backdrop-filter:none;
+  opacity:1;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-miniswitcher .aplayer-icon {
+  box-sizing:border-box;
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100%;
+  padding:0;
+  border-radius:inherit;
+  transform:none;
+  opacity:1;
+  transition:none;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-miniswitcher .aplayer-icon svg {
+  display:block;
+  width:15px;
+  height:15px;
+  transform:scaleX(-1);
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-miniswitcher .aplayer-icon path {fill:var(--ap-ink)}
+
+/* The host only reconnects Redefine's original APlayer descendant selectors.
+   It has no box. The detached native lyric node keeps its own typography,
+   height, scroll transform and CC state. Only placement is local. */
+.aplayer.aplayer-fixed.elo-native-captions {
+  display:contents!important;
+}
+.elo-native-captions #elo-page-lyrics {
+  box-sizing:border-box;
+  position:fixed;
+  z-index:1002;
+  left:50%;
+  right:auto;
+  bottom:max(var(--elo-lyric-bottom,0px),calc(env(safe-area-inset-bottom) + 9px),13px);
+  translate:-50% 0;
+  width:max-content;
+  max-width:min(650px,calc(100vw - 28px));
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  outline:0;
+  box-shadow:none;
+  backdrop-filter:none;
+}
+.elo-native-captions #elo-page-lyrics::before,
+.elo-native-captions #elo-page-lyrics::after {display:none}
+.elo-native-captions #elo-page-lyrics.aplayer-lrc-hide,
+.elo-native-captions #elo-page-lyrics[data-elo-waiting-vocal="true"],
+body.navbar-drawer-show .elo-native-captions #elo-page-lyrics {display:none!important}
+.elo-native-captions #elo-page-lyrics p {
+  max-width:100%;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.elo-native-captions #elo-page-lyrics .aplayer-lrc-contents:empty {transform:none!important}
+.elo-native-captions #elo-page-lyrics .aplayer-lrc-contents:empty::after {
+  content:attr(data-elo-empty);
+  display:block;
+  font-size:12px;
+  line-height:30px;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list {
+  order:2;
+  width:100%;
+  box-sizing:border-box;
+  margin:4px 0 0;
+  padding:6px 0 0;
+  border:0;
+  border-top:1px solid var(--ap-line);
+  border-radius:0;
+  background:none;
+  backdrop-filter:none;
+  color:var(--ap-ink);
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list.aplayer-list-hide {display:none}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list::before {
+  content:"歌单";
+  display:block;
+  padding:2px 7px 4px;
+  font-size:10px;
+  font-weight:620;
+  letter-spacing:.12em;
+  line-height:1.2;
+  color:var(--ap-muted);
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list ol {width:auto;margin:0;padding:0;list-style:none}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list li {
+  display:grid;
+  grid-template-columns:18px minmax(0,1fr) auto;
+  align-items:center;
+  gap:5px;
+  box-sizing:border-box;
+  min-width:0;
+  height:30px;
+  padding:0 8px 0 10px;
+  border:0;
+  border-radius:7px;
+  color:var(--ap-ink);
+  line-height:30px;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list li:hover {background:var(--ap-hover)}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list li.aplayer-list-light {background:var(--ap-current)}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list .aplayer-list-cur {
+  left:2px;
+  top:50%;
+  width:3px;
+  height:16px;
+  transform:translateY(-50%);
+  border-radius:3px;
+  background:var(--ap-accent)!important;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list .aplayer-list-index {
+  margin:0;
+  font-variant-numeric:tabular-nums;
+  color:var(--ap-muted);
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list .aplayer-list-title,
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list .aplayer-list-author {
+  float:none;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list .aplayer-list-title {
+  font-size:12px;
+  color:var(--ap-ink);
+}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list-light .aplayer-list-title {font-weight:630}
+#aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-list .aplayer-list-author {
+  max-width:6.5rem;
+  font-size:11px;
+  color:var(--ap-muted);
+}
+@media(max-width:380px) {
+  #aplayer.aplayer-fixed:not(.aplayer-narrow) {padding:10px}
+  #aplayer.aplayer-fixed:not(.aplayer-narrow)>.aplayer-body {grid-template-columns:46px minmax(0,1fr);column-gap:8px}
+  #aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-pic {width:46px;height:46px}
+  #aplayer.aplayer-fixed:not(.aplayer-narrow) .aplayer-time .aplayer-icon:not(.aplayer-icon-play) {flex-basis:20px;width:20px;padding-inline:4px}
+}
+
+/* At the end of a narrow page, keep the footer above the fixed music dock. */
+@media (max-width: 640px) {
+  footer.footer { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+}

@@ -1,0 +1,61 @@
+/* Keep native fragment destinations clear of Redefine's full-height top bar. */
+.article-content :is(h1,h2,h3,h4,h5,h6)[id] {
+  scroll-margin-top: 86px;
+}
+/* Leave desktop transitions native; only honor the OS reduced-motion choice. */
+@media (min-width: 769px) and (prefers-reduced-motion: reduce) {
+  #swup .main-content:has(.post-page-container),
+  #swup .post-page-container .article-content-container,
+  #swup .post-page-container .toc-content-container {
+    transition: none;
+  }
+}
+.elo-mobile-toc { display: none; }
+@media (max-width: 768px) {
+  .elo-mobile-toc {
+    display: block;
+    padding: .2rem .75rem;
+    margin: 0 0 1.15rem;
+    border: 1px solid var(--border-color, var(--third-text-color));
+    border-radius: 10px;
+  }
+  .elo-mobile-toc summary {
+    cursor: pointer;
+    min-height: 42px;
+    padding: .6rem 0;
+    font-weight: 600;
+    color: var(--second-text-color);
+  }
+  .elo-mobile-toc ol.nav,
+  .elo-mobile-toc ol.nav-child {
+    list-style: none;
+    margin: 0;
+    padding-inline-start: 1rem;
+  }
+  .elo-mobile-toc ol.nav {
+    padding-inline-start: .1rem;
+    margin: 0 0 .4rem;
+    max-height: min(58vh, 27rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .elo-mobile-toc li.nav-item { margin: 0; }
+  .elo-mobile-toc a.nav-link {
+    color: var(--default-text-color);
+    display: block;
+    padding: .5rem .35rem;
+    min-height: 36px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: .92rem;
+  }
+  .elo-mobile-toc a.nav-link[aria-current="location"] {
+    color: var(--primary-color);
+    font-weight: 600;
+    background: color-mix(in srgb, var(--primary-color) 10%, transparent);
+  }
+  .elo-mobile-toc :is(summary, a.nav-link):focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+  }
+}

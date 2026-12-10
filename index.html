@@ -1,142 +1,357 @@
-<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Elohim的小屋 - 即使没有太阳，我的心中依旧天光乍现。</title><meta name="author" content="Elohim000"><meta name="copyright" content="Elohim000"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="个人学习笔记与文章分享">
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><style>/* Skin the real Redefine preloader. Only that existing element animates. */
+html.elo-theme-opening {
+  --elo-opening-paper:#f5f2eb;
+  --elo-opening-ink:#23333a;
+  background:var(--elo-opening-paper);
+}
+html.dark.elo-theme-opening {
+  --elo-opening-paper:#191a1d;
+  --elo-opening-ink:#eeeae4;
+}
+.preloader.elo-native-opening {display:none!important}
+html.elo-theme-opening .preloader.elo-native-opening {
+  display:flex!important;
+  pointer-events:none;
+  width:100%;
+  height:100%;
+  margin:0;
+  box-sizing:border-box;
+  background:var(--elo-opening-paper)!important;
+  transition:none;
+  animation:var(--elo-opening-curtain,elo-opening-out) var(--elo-opening-duration,2.24s) cubic-bezier(.4,0,.3,1) both;
+}
+.elo-native-opening .ml13 {
+  font-family:"Elo Sea Cover Serif","Noto Serif SC","Songti SC",SimSun,Georgia,serif;
+  font-size:clamp(2.05rem,7vw,3.8rem)!important;
+  font-weight:580;
+  letter-spacing:.04em;
+  line-height:1.20;
+  white-space:nowrap;
+  color:var(--elo-opening-ink);
+}
+html.elo-theme-opening .elo-native-opening .ml13 {
+  animation:elo-opening-word 2.24s cubic-bezier(.35,.04,.27,1) both;
+}
+@keyframes elo-opening-word {
+  0%,7% {clip-path:inset(0 100% 0 0);opacity:0}
+  13% {opacity:1}
+  46%,73% {clip-path:inset(0 0 0 0);opacity:1}
+  81%,100% {clip-path:inset(0 0 0 0);opacity:0}
+}
+@keyframes elo-opening-out {
+  0%,82% {opacity:1}
+  100% {opacity:0}
+}
+.elo-home .right-side-tools-container.hide {visibility:hidden;opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+  html.elo-theme-opening .preloader.elo-native-opening {display:none!important}
+}
+
+html.elo-theme-opening .elo-native-opening.elo-lyric-opening {
+  --elo-opening-duration:3.2s;
+  --elo-opening-curtain:elo-opening-lyric-out;
+}
+html.elo-theme-opening .elo-lyric-opening .ml13 {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  row-gap:clamp(12px,2.3vh,25px);
+  width:min(36rem,calc(100vw - clamp(42px,12vw,120px)));
+  margin:0;
+  font-size:clamp(1.25rem,5vw,2.65rem)!important;
+  font-weight:560;
+  line-height:1.42;
+  letter-spacing:.06em;
+  text-align:left;
+  white-space:normal;
+  animation:none;
+}
+.elo-lyric-opening .elo-opening-line {
+  display:block;
+  max-width:100%;
+  opacity:0;
+  white-space:nowrap;
+}
+html.elo-theme-opening .elo-lyric-opening .elo-opening-line:first-child {
+  justify-self:start;
+  animation:elo-opening-lyric-left var(--elo-opening-duration) linear both;
+}
+html.elo-theme-opening .elo-lyric-opening .elo-opening-line:last-child {
+  justify-self:end;
+  animation:elo-opening-lyric-right var(--elo-opening-duration) linear both;
+}
+@keyframes elo-opening-lyric-left {
+  0%,5% {opacity:0;transform:translate(-10px,3px);filter:blur(1.5px)}
+  50%,83% {opacity:1;transform:translate(0,0);filter:blur(0)}
+  89%,100% {opacity:0;transform:translate(0,-2px);filter:blur(0)}
+}
+@keyframes elo-opening-lyric-right {
+  0%,17% {opacity:0;transform:translate(10px,3px);filter:blur(1.5px)}
+  62%,83% {opacity:1;transform:translate(0,0);filter:blur(0)}
+  89%,100% {opacity:0;transform:translate(0,-2px);filter:blur(0)}
+}
+@keyframes elo-opening-lyric-out {
+  0%,90% {opacity:1}
+  100% {opacity:0}
+}
+</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="技术,笔记,学习,编程">
+    
+    
+    <meta name="author" content="Elohim000">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script><script>(() => {
+  const root = document.documentElement
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const nav = performance.getEntriesByType('navigation')[0]?.type
+  let internal = false
+  try { internal = Boolean(document.referrer) && new URL(document.referrer).origin === location.origin } catch {}
+  if (motion.matches || document.hidden || location.hash || nav === 'back_forward' || (internal && nav !== 'reload')) return
+  root.classList.add('elo-theme-opening')
+  let deadline = 0
+  const guardWheel = event => {
+    if (root.classList.contains('elo-theme-opening') && event.cancelable && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault()
+    }
+  }
+  window.addEventListener('wheel', guardWheel, {capture:true, passive:false})
+  const isCurtain = event => (event.animationName === 'elo-opening-out' || event.animationName === 'elo-opening-lyric-out') && event.target.classList.contains('elo-native-opening')
+  function finish() {
+    if (!root.classList.contains('elo-theme-opening')) return
+    root.classList.remove('elo-theme-opening')
+    window.removeEventListener('wheel', guardWheel, true)
+    clearTimeout(deadline)
+    document.dispatchEvent(new Event('elo:opening-finished'))
+  }
+  root.addEventListener('animationend', event => {
+    if (isCurtain(event)) finish()
+  })
+  // Intentional click, keyboard or touch still dismisses; wheel stays blocked until the curtain ends.
+  for (const trigger of ['pointerdown','keydown','touchstart']) {
+    window.addEventListener(trigger,finish,{once:true,passive:true,capture:true})
+  }
+  window.addEventListener('pageshow', event => { if (event.persisted) finish() })
+  window.addEventListener('pagehide',finish)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) finish() })
+  motion.addEventListener('change', () => { if (motion.matches) finish() })
+  root.addEventListener('animationstart', event => {
+    if (isCurtain(event)) {
+      clearTimeout(deadline)
+      const duration = getComputedStyle(event.target).animationDuration
+      const ms = parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000)
+      deadline = setTimeout(finish,(Number.isFinite(ms) ? ms : 3200) + 300)
+    }
+  })
+  // Loading CSS can delay the actual first frame. Until then this is only a safety cap.
+  deadline = setTimeout(finish,7500)
+})()
+</script>
+    
+    <!-- preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://elohim000.github.io/"/>
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="课程笔记、技术折腾与日常">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Elohim的小屋">
 <meta property="og:url" content="https://elohim000.github.io/index.html">
 <meta property="og:site_name" content="Elohim的小屋">
-<meta property="og:description" content="个人学习笔记与文章分享">
+<meta property="og:description" content="课程笔记、技术折腾与日常">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://elohim000.github.io/img/touxiang.jpg">
+<meta property="og:image" content="https://elohim000.github.io/img/wallpapers/cover-sea.jpg">
 <meta property="article:author" content="Elohim000">
 <meta property="article:tag" content="技术,笔记,学习,编程">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://elohim000.github.io/img/touxiang.jpg"><script type="application/ld+json">{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "Elohim的小屋",
-  "alternateName": [
-    "即使没有太阳，我的心中依旧天光乍现。",
-    "elohim000.github.io"
-  ],
-  "url": "https://elohim000.github.io/"
-}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://elohim000.github.io/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.5.5"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/node-snackbar@0.1.16/dist/snackbar.min.css" media="print" onload="this.media='all'"><script>
-    (() => {
-      
-    const saveToLocal = {
-      set: (key, value, ttl) => {
-        if (!ttl) return
-        const expiry = Date.now() + ttl * 86400000
-        localStorage.setItem(key, JSON.stringify({ value, expiry }))
-      },
-      get: key => {
-        const itemStr = localStorage.getItem(key)
-        if (!itemStr) return undefined
-        const { value, expiry } = JSON.parse(itemStr)
-        if (Date.now() > expiry) {
-          localStorage.removeItem(key)
-          return undefined
-        }
-        return value
-      }
-    }
-
-    window.btf = {
-      saveToLocal,
-      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
-        const script = document.createElement('script')
-        script.src = url
-        script.async = true
-        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
-        script.onload = script.onreadystatechange = () => {
-          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
-        }
-        script.onerror = reject
-        document.head.appendChild(script)
-      }),
-      getCSS: (url, id) => new Promise((resolve, reject) => {
-        const link = document.createElement('link')
-        link.rel = 'stylesheet'
-        link.href = url
-        if (id) link.id = id
-        link.onload = link.onreadystatechange = () => {
-          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
-        }
-        link.onerror = reject
-        document.head.appendChild(link)
-      }),
-      addGlobalFn: (key, fn, name = false, parent = window) => {
-        if (!false && key.startsWith('pjax')) return
-        const globalFn = parent.globalFn || {}
-        globalFn[key] = globalFn[key] || {}
-        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
-        parent.globalFn = globalFn
-      }
-    }
-  
-      
-      
-      const asideStatus = saveToLocal.get('aside-status')
-      if (asideStatus !== undefined) {
-        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
-      }
+<meta name="twitter:image" content="https://elohim000.github.io/img/wallpapers/cover-sea.jpg">
     
-      
-    const detectApple = () => {
-      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
-        document.documentElement.classList.add('apple')
-      }
-    }
-    detectApple()
-  
-    })()
-  </script><script>const GLOBAL_CONFIG = {
-  root: '/',
-  algolia: undefined,
-  localSearch: undefined,
-  translate: undefined,
-  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
-  copy: {
-    success: '复制成功',
-    error: '复制失败',
-    noSupport: '浏览器不支持'
-  },
-  relativeDate: {
-    homepage: false,
-    post: false
-  },
-  runtime: '',
-  dateSuffix: {
-    just: '刚刚',
-    min: '分钟前',
-    hour: '小时前',
-    day: '天前',
-    month: '个月前'
-  },
-  copyright: undefined,
-  lightbox: 'null',
-  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-right"},
-  infinitegrid: {
-    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
-    buttonText: '加载更多'
-  },
-  isPhotoFigcaption: false,
-  islazyloadPlugin: false,
-  isAnchor: false,
-  percent: {
-    toc: true,
-    rightside: false,
-  },
-  autoDarkmode: false
-}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
-  title: 'Elohim的小屋',
-  isHighlightShrink: false,
-  isToc: false,
-  pageType: 'home'
-}</script><link rel="stylesheet" href="/css/performance-style.css"><script src="/js/typed.umd.js"></script><style>
-#page-header #site-info {
-  top: 50% !important;
-  transform: translateY(-50%);
-}
-</style>
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/img/favicon.png" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon.png">
+    <meta name="theme-color" content="#276c8b">
+    <link rel="shortcut icon" href="/img/favicon.png">
+    <!--- Page Info-->
+    
+    <title>
+        
+            Elohim的小屋 - 课程笔记、技术折腾与日常
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
+
+
+    <!--- Inject Part-->
+    
+        
+            
+    
+            
+    
+            
+                
+                    <link rel="stylesheet" href="/css/redefine-elo.css">
+                
+    
+            
+                
+                    <script data-swup-reload-script defer src="/js/redefine-elo-nav.js"></script>
+                
+    
+            
+                
+                    <script data-swup-reload-script defer src="/js/redefine-elo-home.js"></script>
+                
+    
+            
+                
+                    <link rel="stylesheet" href="/css/redefine-elo-toc.css">
+                
+    
+            
+                
+                    <script data-swup-reload-script defer src="/js/redefine-elo-toc.js"></script>
+                
+    
+            
+                
+                    <script data-swup-reload-script defer src="/js/redefine-elo-toc-panel.js"></script>
+                
+    
+            
+                
+                    <script data-swup-reload-script defer src="/js/redefine-elo-post-entry.js"></script>
+                
+    
+
+    
+<link rel="stylesheet" href="/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
+
+    
+
+    
+<link rel="stylesheet" href="/fonts/GeistMono/geist-mono.css">
+
+    
+<link rel="stylesheet" href="/fonts/Geist/geist.css">
+
+    <!--- Font Part-->
+    
+    
+    
+    
+    
+    
+        
+<script src="/js/build/libs/anime.min.js"></script>
+
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"elohim000.github.io","root":"/","language":"zh-CN","path":"search.xml"};
+    window.theme = {"articles":{"style":{"font_size":"16px","line_height":1.5,"image_border_radius":"14px","image_alignment":"center","image_caption":false,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"3.2rem","h2":"2.4rem","h3":"1.9rem","h4":"1.6rem","h5":"1.4rem","h6":"1.3rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":true,"auto":false,"list":[]},"code_block":{"copy":true,"style":"mac","highlight_theme":{"light":"github","dark":"vs2015"},"font":{"enable":false,"family":null,"url":null}},"toc":{"enable":true,"max_depth":3,"number":false,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":false,"recommendation":{"enable":false,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-light.webp","skip_dirs":[]}},"colors":{"primary":"#276c8b","secondary":null,"default_mode":"light"},"global":{"fonts":{"chinese":{"enable":false,"family":null,"url":null},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1000px","sidebar_width":"210px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":false,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":false,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":true,"custom_message":"Elohim的小屋","opening_lines":["总有些惊奇的际遇","比方说当我遇见你"]},"side_tools":{"gear_rotation":true,"auto_expand":false},"open_graph":{"enable":true,"image":"/img/wallpapers/cover-sea.jpg","description":"课程笔记、技术折腾与日常"},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/img/wallpapers/cover-sea.jpg","dark":"/img/beijing3.jpg"},"title":"Elohim的小屋","subtitle":{"text":["即使没有太阳，我的心中依旧天光乍现。","卷，都卷，卷点好啊/(ㄒoㄒ)/~~"],"hitokoto":{"enable":false,"show_author":false,"api":"https://v1.hitokoto.cn"},"typing_speed":108,"backing_speed":67,"starting_delay":740,"backing_delay":2540,"loop":true,"smart_backspace":true},"text_color":{"light":"#fffdf8","dark":"#fcf3e4"},"text_style":{"title_size":"2.8rem","subtitle_size":"1.5rem","line_height":1.2},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/Elohim000"},{"icon":"fa-brands fa-qq","url":"mailto:1933463088@qq.com","name":"email"},{"icon":"fa-solid fa-at","url":""},{"icon":"fa-brands fa-telegram","url":null},{"icon":"/images/custom-icon.svg","url":null}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":false},"aplayer":{"enable":true,"type":"fixed","audios":[{"name":"小宇","artist":"蓝心羽","url":"/media/music/xiaoyu.mp3","cover":"/img/wallpapers/cover-sea.jpg","lrc":"/media/music/xiaoyu.lrc","theme":"#307a8b"},{"name":"稳稳的幸福","artist":"陈奕迅","url":"/media/music/wenwen-de-xingfu.mp3","cover":"/img/wallpapers/cover-sea.jpg","lrc":"/media/music/wenwen-de-xingfu.lrc","theme":"#307a8b"},{"name":"デート","artist":"RADWIMPS","url":"/media/music/date.mp3","cover":"/img/wallpapers/cover-sea.jpg","lrc":"","theme":"#307a8b","instrumental":true}]},"mermaid":{"enable":false,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#eef6f8","right":"#dbe9f2","transparency":94},"width":{"home":"1200px","pages":"1000px"},"links":{"Home":{"path":"/","icon":"fa-solid fa-house"},"归档":{"path":"/archives/","icon":"fa-solid fa-box-archive"},"相册":{"path":"/gallery/","icon":"fa-regular fa-images"},"书签":{"path":"/bookmarks/","icon":"fa-solid fa-bookmark"},"关于":{"path":"/about/","icon":"fa-solid fa-user"}},"search":{"enable":true,"preload":false}},"page_templates":{"friends_column":3,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"info","announcement":null,"show_on_mobile":true,"links":{"分类":{"path":"/categories/","icon":"fa-solid fa-folder-open"},"标签":{"path":"/tags/","icon":"fa-solid fa-tags"}}},"article_date_format":"auto","excerpt_length":200,"categories":{"enable":true,"limit":3},"tags":{"enable":true,"limit":3}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-heart fa-beat\" style=\"--fa-animation-duration: 0.5s; color: #f54545\"></i>","start":"2026-05-16T23:41:15+08:00","statistics":true,"customize":"","icp":{"enable":false,"number":null,"url":null}},"footerStart":"2026-05-16T23:41:15+08:00","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"};
+    window.i18n = {"search":"站内搜索您需要的内容...","toc":"目录","prev":"上一页","next":"下一页","prev_posts":"上一篇","next_posts":"下一篇","page":"第 %d 页","recent_posts":"最新文章","share":"分享","powered_by":"由 %s 驱动","theme":"主题","rss_feed":"RSS Feed","category":"分类","categories":"分类","tag":"标签","tags":"标签","post":"文章","posts":"文章","tagcloud":"标签云","comment":"评论","comments":"评论","top":"置顶","sticky":"置顶","go-back-home":"回到首页","masonry_loading":"照片加载中...","image_viewer":"图片查看器","close":"关闭","exif":{"title":"EXIF","cards":{"camera":"相机","lens":"镜头","exposure":"曝光","other":"其他"},"fields":{"make":"品牌","model":"机型","date_taken":"拍摄时间","lens_model":"镜头","focal_length":"焦距","focus_mode":"对焦模式","shutter":"快门","aperture":"光圈","iso":"感光度","exposure_program":"曝光程序","exposure_compensation":"曝光补偿","metering_mode":"测光模式","flash":"闪光灯","white_balance":"白平衡","latitude":"纬度","longitude":"经度","altitude":"海拔"},"status":{"loading":"加载中...","no_exif":"无 EXIF 信息","library_missing":"EXIF 库未加载","image_source_missing":"图片地址不可用","unavailable":"EXIF 不可用（可能被 CORS 阻止或缺少元数据）","flag_unavailable":"EXIF 不可用"}},"home":"首页","archive":"归档","archives":"归档","about":"关于","links":"链接","link":"链接","friends":"友情链接","friend":"友情链接","timeline":"时间轴","shuoshuo":"说说","bookmarks":"书签","site_uv":"访问人数","site_pv":"总访问量","read_more":"阅读全文","wordcount":"字","min2read":"分钟","changelog":"更新日志","status":"状态","runtime":"博客已运行","days":"天","hours":"小时","minutes":"分钟","seconds":"秒","optimized_by":"并由 Evan 进行优化","rights":"版权所有","site_posts":"共撰写了 %s 篇文章","site_wordcount":"共 %s 字","copyright":{"title":"标题","author":"作者","link":"链接","create_time":"创建于","update_time":"更新于","license_title":"版权声明","license_content":"本文章采用 %s 进行许可。","all_rights_reserved":"版权所有 &#169 %s，禁止转载。","public_domain":"本文为公有领域作品，可自由转载、引用。"},"ago":{"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"},"create_time":"创建","update_time":"更新","expired":"这篇文章最后更新于 %s 天前，内容可能已经过时。"};
+    window.data = {"masonry":true};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
 <meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="Elohim的小屋" type="application/atom+xml">
 <style>mjx-container[jax="SVG"] {
   direction: ltr;
@@ -250,107 +465,1349 @@ mjx-container[display="true"] {
 mjx-container[display="true"] + br {
   display: none;
 }
-</style></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/touxiang.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/ loading='lazy'></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">6</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">7</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="full_page fixed" id="page-header" style="background-image: url(/img/wallpapers/cover-sea.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Elohim的小屋</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="site-info"><h1 id="site-title">Elohim的小屋</h1><div id="site-subtitle"><span id="subtitle"></span></div><div id="site_social_icons"><a class="social-icon" href="https://github.com/Elohim000" target="_blank" title="GitHub"><i class="fab fa-github"></i></a><a class="social-icon" href="mailto:1933463088@qq.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div></div><div id="scroll-down"><i class="fas fa-angle-down scroll-down-effects"></i></div></header><main class="layout" id="content-inner"><div class="recent-posts nc" id="recent-posts"><div class="recent-post-items"><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/08/31/%E6%82%AC%E8%80%8C%E6%9C%AA%E5%86%B3%E7%9A%84%E4%BA%8B%E7%89%A9/" title="悬而未决的事物">悬而未决的事物</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-08-31T14:39:00.000Z" title="发表于 2026-08-31 22:39:00">2026-08-31</time><span class="article-meta-separator">|</span><i class="fas fa-history"></i><span class="article-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-09-06T13:16:53.933Z" title="更新于 2026-09-06 21:16:53">2026-09-06</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E9%9A%8F%E7%AC%94/">随笔</a></span><span class="article-meta tags"><span class="article-meta-separator">|</span><i class="fas fa-tag"></i><a class="article-meta__tags" href="/tags/%E9%9A%8F%E7%AC%94/">随笔</a></span></div><div class="content">六月底，期末一考完，一股紧迫感便毫无来由地压了下来，好像再不联系老师、再不去写简历，就要错过什么似的。我匆匆赶出一版简历，写到一半才发觉：自己上了三年学，竟没有一件拿得出手的成绩。为了竞赛加分，我努力了两年，到头来却没有一个国奖；做过的项目，不过是一堆课程设计，撑不起任何像样的能力。我不禁问自己：真的要读研吗？ 我无疑是想读的。我还从没进过实验室，没有拥有过一张属于自己的工位。我想随大流地读一次研，去看看往后或许再也见不着的风景。可是对我这样一个并不出色的学生来说，光是够到那张保研资格的门票，就已让我手忙脚乱。没有国奖，我只能去刷课程成绩，去想法子抬高那点微不足道的德育分。每当想到这些努力或许终究换不来一个名额，我便被一阵深深的焦虑缠住。那么，要是不读研，我又能去做什么呢？ 身边的人都去考研了，他们劝我一起。可三年的时光，早已磨掉了我所有锐气，我不再是高三时那个我了。大三的我，不敢去面对那场要准备小半年的考试，一直往后退，再往后退。我怕结果不如我所愿，我怕我担不起二战那份重压，家里的条件并不好，我没有失败的机会。如果保不上研，我就得尽快找份工作，我想。 于是我对别人说，我要去工作...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/2026/05/31/modern_control_theory/" title="现代控制理论复习思维导图"><img class="post-bg" src="/img/modern_control_theory/cover-thumb.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="现代控制理论复习思维导图" loading='lazy'></a></div><div class="recent-post-info"><a class="article-title" href="/2026/05/31/modern_control_theory/" title="现代控制理论复习思维导图">现代控制理论复习思维导图</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-05-31T16:00:00.000Z" title="发表于 2026-06-01 00:00:00">2026-06-01</time><span class="article-meta-separator">|</span><i class="fas fa-history"></i><span class="article-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-05-31T16:00:00.000Z" title="更新于 2026-06-01 00:00:00">2026-06-01</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E7%AC%94%E8%AE%B0/">笔记</a></span><span class="article-meta tags"><span class="article-meta-separator">|</span><i class="fas fa-tag"></i><a class="article-meta__tags" href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a><span class="article-meta-link">•</span><i class="fas fa-tag"></i><a class="article-meta__tags" href="/tags/%E7%8E%B0%E4%BB%A3%E6%8E%A7%E5%88%B6%E7%90%86%E8%AE%BA/">现代控制理论</a></span></div><div class="content">现代控制理论复习思维导图 复习主线  现控的复习主要分为两部分，一是以控制系统能控能观为考察点的状态空间和具体能控能观分析 二是由李雅普诺夫稳定性和状态反馈、状态观测器以及最优控制、估计为主的系统整体分析  状态空间模型 状态空间模型的基本形式为：  其中， 为状态向量， 为输入向量， 为输出向量； 为系统矩阵， 为输入矩阵， 为输出矩阵， 为直接传递矩阵。 由物理机理建立动态方程 状态变量个数等于系统中独立储能元件的个数。建模时先根据物理定律列动态方程，再选取能完整描述系统能量状态的变量作为状态变量。 由微分方程建立动态方程 不含输入的导数项 设系统微分方程为：  取状态变量：  则有：   注：第一能观标准型（对偶于第一能控标准型）。 包含输入的导数项 设系统微分方程含有输入及其导数项：  可写成矩阵形式：   若 ，则 ，，输入导数项引入的影响只体现在  中。 注：第二能观标准型（对偶于第二能控标准型）。 由传递函数建立动态方程 状态空间模型与传递函数之间满足：  直接分解 设传递函数为：  写成矩阵形式有：   注：第二能控标准型（对偶于第一能观标准型）。 并联分解（互异...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/05/31/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86%E4%B8%8A/" title="大学物理上">大学物理上</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-05-31T16:00:00.000Z" title="发表于 2026-06-01 00:00:00">2026-06-01</time><span class="article-meta-separator">|</span><i class="fas fa-history"></i><span class="article-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-06-04T16:00:00.000Z" title="更新于 2026-06-05 00:00:00">2026-06-05</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E7%AC%94%E8%AE%B0/">笔记</a></span><span class="article-meta tags"><span class="article-meta-separator">|</span><i class="fas fa-tag"></i><a class="article-meta__tags" href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a><span class="article-meta-link">•</span><i class="fas fa-tag"></i><a class="article-meta__tags" href="/tags/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86/">大学物理</a></span></div><div class="content"> 关于大物   这份笔记最早是我高中第一次接触到物理竞赛时开始做的，虽然最后并没有拿到足够好的成绩，但是提前接触的物理思维与方法对我后来在物理方面的学习有着诸多益处，到了大学之后发现大物课上老师讲的大部分知识点都已经学过，于是就把剩余的大物笔记也添加进了这份笔记里，所以下面的内容可能有很多其实并不涉及大物，而是还在高中物理的范畴内，现在把这份笔记全部整理成电子版，以供我未来回头看时还能想起高中的美好时光。  质点运动学 质点的位置、速度、加速度确定 位矢  速度  加速度  前者为切向加速度，后者为法向加速度 角量与线量关系：  eg. 纯滚动物点速度 求下图所示点M的速度    不同参考系的速度和加速度 绝对速度=相对速度+牵连速度 绝对加速度=相对加速度+牵连加速度 eg. 交叉杆状物点速度 求如图所示杆状交叉物点的速度  线状相交物系交叉点的速度是相交双方沿对方切向运动分速度的矢量和，即  这一结论既可以通过单独分析一个杆的运动得出，也可以通过如图所示的微元法得到。 牛顿运动定律 质点系牛顿第二定律：  惯性力： 若参考系为非惯性系，即参考系本身具有加速度，则研究对象会等效...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/2026/05/17/Motion-control-system/" title="运动控制系统复习思维导图"><img class="post-bg" src="/img/Motion-control-system/cover-thumb.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="运动控制系统复习思维导图" loading='lazy'></a></div><div class="recent-post-info"><a class="article-title" href="/2026/05/17/Motion-control-system/" title="运动控制系统复习思维导图">运动控制系统复习思维导图</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-05-17T16:00:00.000Z" title="发表于 2026-05-18 00:00:00">2026-05-18</time><span class="article-meta-separator">|</span><i class="fas fa-history"></i><span class="article-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-05-17T16:00:00.000Z" title="更新于 2026-05-18 00:00:00">2026-05-18</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E7%AC%94%E8%AE%B0/">笔记</a></span><span class="article-meta tags"><span class="article-meta-separator">|</span><i class="fas fa-tag"></i><a class="article-meta__tags" href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a><span class="article-meta-link">•</span><i class="fas fa-tag"></i><a class="article-meta__tags" href="/tags/%E8%BF%90%E6%8E%A7/">运控</a></span></div><div class="content">运动控制系统思维导图  总体复习脉络 这张思维导图可以按两条主线复习。 第一条是直流调速系统： 系统基础转速开环转速闭环电流截止负反馈转速、电流双闭环系统校正双闭环调节器工程设计 第二条是交流调速系统： 异步电动机变压调速变压变频调速转差频率控制电力电子变频器 复习时要把握三个层次：  结构层：系统由哪些环节组成，例如功率变换器、电动机、反馈环节、调节器。  公式层：机械特性、静差率、闭环速降、典型系统、调节器参数。  设计层：先确定指标，再选典型系统，再计算调节器参数，最后校验近似条件和超调量。   直流部分 V-M 系统 V-M 系统指晶闸管可控整流器—直流电动机调速系统。它的核心思路是：通过改变晶闸管触发角 ，改变整流输出电压 ，再改变直流电动机电枢电压，从而调节电机转速。  可控整流输出电压 V-M 系统主电路公式为：  其中：  ：整流装置输出的平均直流电压； ：整流变压器二次侧相电压或等效交流输入电压； ：晶闸管触发角。  复习时只要记住：增大触发角 ，减小，所以输出电压 减小，电机转速降低。 V-M 系统机械特性  V-M 系统动态结构 晶闸管触发和整流装置存在滞后...</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/2026/05/17/mobile_robotics/" title="移动机器人复习思维导图"><img class="post-bg" src="/img/mobile_robotics/cover-thumb.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="移动机器人复习思维导图" loading='lazy'></a></div><div class="recent-post-info"><a class="article-title" href="/2026/05/17/mobile_robotics/" title="移动机器人复习思维导图">移动机器人复习思维导图</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-05-17T16:00:00.000Z" title="发表于 2026-05-18 00:00:00">2026-05-18</time><span class="article-meta-separator">|</span><i class="fas fa-history"></i><span class="article-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-05-18T16:00:00.000Z" title="更新于 2026-05-19 00:00:00">2026-05-19</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E7%AC%94%E8%AE%B0/">笔记</a></span><span class="article-meta tags"><span class="article-meta-separator">|</span><i class="fas fa-tag"></i><a class="article-meta__tags" href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a><span class="article-meta-link">•</span><i class="fas fa-tag"></i><a class="article-meta__tags" href="/tags/%E7%A7%BB%E5%8A%A8%E6%9C%BA%E5%99%A8%E4%BA%BA/">移动机器人</a></span></div><div class="content">移动机器人课程复习思维导图  复习主线 移动机器人课程可按三条主线复习：  运动：腿式结构、轮式移动机构、运动学、机动性、工作空间。 感知：传感器分类、编码器、GPS、双目视觉、相机标定、图像处理。 定位与导航：信任度、马尔可夫定位、路径规划、避障。   运动 腿的构造与稳定 自由度  一条腿至少需要 2 个自由度，才能完成向前移动。 多数情况下，每条腿约 3 个自由度。 常见关节角示例：  髋部外展角度： 髋部弯曲角： 膝盖弯曲角：    步态  步态：由“抬起”和“放下”各条腿的事件序列描述。 对于  条腿的机器人，可能的步态数可记为：    例：   复习要点：  腿式机器人复习时先抓住两个词：自由度与步态。 自由度决定单条腿“能不能动起来”；步态决定多条腿“如何协同动起来”。   轮式移动机器人 四种基本轮形         轮形 自由度/特征 复习重点     标准轮 两个自由度：绕轮轴转动、触地点转动 常用于差动驱动、同步驱动等结构   小脚轮 三个自由度：绕轮轴、触地点、脚轮轴旋转 常作随动/支撑轮，不一定计入可操纵度   瑞典轮 三个自由度：绕轮轴、辊子、触地点转...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/05/15/my-first-post/" title="欢迎来到我的个人网站">欢迎来到我的个人网站</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-05-15T16:00:00.000Z" title="发表于 2026-05-16 00:00:00">2026-05-16</time><span class="article-meta-separator">|</span><i class="fas fa-history"></i><span class="article-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-05-15T16:00:00.000Z" title="更新于 2026-05-16 00:00:00">2026-05-16</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E9%9A%8F%E7%AC%94/">随笔</a></span><span class="article-meta tags"><span class="article-meta-separator">|</span><i class="fas fa-tag"></i><a class="article-meta__tags" href="/tags/%E9%9A%8F%E7%AC%94/">随笔</a><span class="article-meta-link">•</span><i class="fas fa-tag"></i><a class="article-meta__tags" href="/tags/%E5%8D%9A%E5%AE%A2/">博客</a></span></div><div class="content">建站初衷 一直想有一个属于自己的角落，用来记录学习过程中的点滴。无论是复习笔记、技术踩坑，还是阅读感悟，都可以沉淀在这里。  学而时习之，不亦说乎。 —— 《论语》  网站内容规划 📖 复习笔记 整理各科目的知识体系，方便随时回顾。笔记会以清晰的结构呈现，配合代码示例和图解。 ✍️ 技术文章 分享编程学习过程中的经验与思考，涵盖前端、后端、工具链等方面。 📚 阅读杂记 记录读书笔记和随感，包括技术书籍和非技术类读物。 技术栈 本站使用 Hexo 静态博客框架搭建，采用 Butterfly 主题，部署在 GitHub Pages 上。  框架: Hexo 5.x 主题: Butterfly 托管: GitHub Pages 评论: 待接入  联系方式  GitHub: Elohim000 Email: 1933463088@qq.com  欢迎常来逛！ </div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/touxiang.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/ loading='lazy'></div><div class="author-info-name">Elohim000</div><div class="author-info-description">终身学习者 / 编程爱好者</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">6</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">7</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Elohim000"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/Elohim000" target="_blank" title="GitHub"><i class="fab fa-github"></i></a><a class="social-icon" href="mailto:1933463088@qq.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到我的个人网站，这里记录了我无聊的大三生活</div></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/08/31/%E6%82%AC%E8%80%8C%E6%9C%AA%E5%86%B3%E7%9A%84%E4%BA%8B%E7%89%A9/" title="悬而未决的事物">悬而未决的事物</a><time datetime="2026-08-31T14:39:00.000Z" title="发表于 2026-08-31 22:39:00">2026-08-31</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/05/31/modern_control_theory/" title="现代控制理论复习思维导图"><img src="/img/modern_control_theory/cover-thumb.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="现代控制理论复习思维导图"/ loading='lazy'></a><div class="content"><a class="title" href="/2026/05/31/modern_control_theory/" title="现代控制理论复习思维导图">现代控制理论复习思维导图</a><time datetime="2026-05-31T16:00:00.000Z" title="发表于 2026-06-01 00:00:00">2026-06-01</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/05/31/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86%E4%B8%8A/" title="大学物理上">大学物理上</a><time datetime="2026-05-31T16:00:00.000Z" title="发表于 2026-06-01 00:00:00">2026-06-01</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/05/17/Motion-control-system/" title="运动控制系统复习思维导图"><img src="/img/Motion-control-system/cover-thumb.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="运动控制系统复习思维导图"/ loading='lazy'></a><div class="content"><a class="title" href="/2026/05/17/Motion-control-system/" title="运动控制系统复习思维导图">运动控制系统复习思维导图</a><time datetime="2026-05-17T16:00:00.000Z" title="发表于 2026-05-18 00:00:00">2026-05-18</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/05/17/mobile_robotics/" title="移动机器人复习思维导图"><img src="/img/mobile_robotics/cover-thumb.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="移动机器人复习思维导图"/ loading='lazy'></a><div class="content"><a class="title" href="/2026/05/17/mobile_robotics/" title="移动机器人复习思维导图">移动机器人复习思维导图</a><time datetime="2026-05-17T16:00:00.000Z" title="发表于 2026-05-18 00:00:00">2026-05-18</time></div></div></div></div><div class="card-widget card-categories"><div class="item-headline">
-            <i class="fas fa-folder-open"></i>
-            <span>分类</span>
-            
-          </div>
-          <ul class="card-category-list" id="aside-cat-list">
-            <li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E7%AC%94%E8%AE%B0/"><span class="card-category-list-name">笔记</span><span class="card-category-list-count">4</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E9%9A%8F%E7%AC%94/"><span class="card-category-list-name">随笔</span><span class="card-category-list-count">2</span></a></li>
-          </ul></div><div class="card-widget card-tags"><div class="item-headline"><i class="fas fa-tags"></i><span>标签</span></div><div class="card-tag-cloud"><a href="/tags/%E7%A7%BB%E5%8A%A8%E6%9C%BA%E5%99%A8%E4%BA%BA/" style="font-size: 1.1em; color: #999">移动机器人</a> <a href="/tags/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86/" style="font-size: 1.1em; color: #999">大学物理</a> <a href="/tags/%E5%8D%9A%E5%AE%A2/" style="font-size: 1.1em; color: #999">博客</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 1.3em; color: #99a1ac">随笔</a> <a href="/tags/%E7%8E%B0%E4%BB%A3%E6%8E%A7%E5%88%B6%E7%90%86%E8%AE%BA/" style="font-size: 1.1em; color: #999">现代控制理论</a> <a href="/tags/%E7%AC%94%E8%AE%B0/" style="font-size: 1.5em; color: #99a9bf">笔记</a> <a href="/tags/%E8%BF%90%E6%8E%A7/" style="font-size: 1.1em; color: #999">运控</a></div></div><div class="card-widget card-archives">
-    <div class="item-headline">
-      <i class="fas fa-archive"></i>
-      <span>归档</span>
-      
+</style><link rel="preload" href="/fonts/elo-sea-cover-serif.woff2" as="font" type="font/woff2" crossorigin><style>#aplayer.elo-player-initial.aplayer-narrow .aplayer-info,#aplayer.elo-player-initial.aplayer-narrow .aplayer-list{visibility:hidden!important}#aplayer.elo-player-initial .aplayer-body,#aplayer.elo-player-initial .aplayer-info,#aplayer.elo-player-initial .aplayer-miniswitcher .aplayer-icon{transition:none!important;animation:none!important}</style><style>html.dark #aplayer.elo-theme-art .aplayer-pic{background-image:url("/img/beijing3.jpg"),url("/img/wallpapers/cover-sea.jpg")!important;background-position:40% center}</style><link rel="stylesheet" href="/css/redefine-elo-player-card.css"><script defer src="/js/redefine-elo-player-card.js"></script></head>
+
+
+<body>
+	<div class="progress-bar-container">
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<style>
+    :root {
+        --preloader-background-color: #fff;
+        --preloader-text-color: #000;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --preloader-background-color: #202124;
+            --preloader-text-color: #fff;
+        }
+    }
+
+    @media (prefers-color-scheme: light) {
+        :root {
+            --preloader-background-color: #fff;
+            --preloader-text-color: #000;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .ml13 {
+            font-size: 2.6rem !important; /* Adjust this value as needed */
+        }
+    }
+
+    .preloader {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem; /* Tailwind 'gap-4' is 1rem */
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        padding: 12px;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh; /* 'h-screen' is 100% of the viewport height */
+        background-color: var(--preloader-background-color);
+        z-index: 1100; /* 'z-[1100]' sets the z-index */
+        transition: opacity 0.2s ease-in-out;
+    }
+
+    .ml13 {
+        font-size: 3.2rem;
+        /* text-transform: uppercase; */
+        color: var(--preloader-text-color);
+        letter-spacing: -1px;
+        font-weight: 500;
+        font-family: 'Chillax-Variable', sans-serif;
+        text-align: center;
+    }
+
+    .ml13 .word {
+        display: inline-flex;
+        flex-wrap: wrap;
+        white-space: nowrap;
+    }
+
+    .ml13 .letter {
+        display: inline-block;
+        line-height: 1em;
+    }
+</style>
+
+<div class="preloader elo-native-opening elo-lyric-opening" aria-hidden="true"><h2 class="ml13 elo-opening-lines"><span class="elo-opening-line">总有些惊奇的际遇</span><span class="elo-opening-line">比方说当我遇见你</span></h2></div>
+
+<main class="page-container elo-home" id="swup">
+
+	
+	
+    <style>
+        .home-banner-container {
+            background: none !important;
+        }
+        .home-article-item,
+        .sidebar-links,
+        .sidebar-content,
+        a.page-number,
+        a.extend,
+        .sidebar-links .links:hover,
+        .right-bottom-tools,
+        footer.footer {
+            background-color: var(--background-color-transparent-80) !important;
+        }
+        .right-bottom-tools:hover,
+        a.page-number:hover,
+        a.extend:hover {
+            background-color: var(--primary-color) !important;
+        }
+        .site-info,
+        .home-article-sticky-label {
+            background-color: var(--background-color-transparent-15) !important;
+        }
+        .home-article-sticky-label {
+            backdrop-filter: none !important;
+        }
+    </style>
+    <div class="home-banner-background transition-fade fixed top-0 left-0 w-screen h-screen scale-125 sm:scale-110 box-border will-change-transform bg-cover">
+        <img src="/img/wallpapers/cover-sea.jpg" alt="" fetchpriority="high" class="w-full h-full object-cover dark:hidden">
+        <img src="/img/beijing3.jpg" alt="" fetchpriority="high" class="w-full h-full object-cover hidden dark:block">
     </div>
-  
-    <ul class="card-archive-list">
-      
-        <li class="card-archive-list-item">
-          <a class="card-archive-list-link" href="/archives/2026/08/">
-            <span class="card-archive-list-date">
-              八月 2026
+
+
+<div class="home-banner-container elo-hero flex justify-center items-center transition-fade relative">
+    
+    <div class="content mt-8 flex flex-col justify-center items-center transition-fade-down">
+        <div class="description flex flex-col justify-center items-center w-screen font-medium text-center"
+        
+        ><span class="elo-site-wordmark">Elohim的小屋</span><p><i id="subtitle" aria-hidden="true">即使没有太阳，我的心中依旧天光乍现。</i><span class="elo-static-subtitle">即使没有太阳，我的心中依旧天光乍现。</span></p>
+            
+        </div>
+        
+            
+            <div class="absolute bottom-0.5 flex flex-row justify-between max-w-[1340px] items-center w-full px-8 sm:px-12">
+                <div class="flex p-3 bg-gray-300/50 dark:bg-gray-500/40 backdrop-blur-lg border border-white/20 dark:border-gray-500/30 group rounded-full cursor-pointer flex justify-center items-center aspect-square h-full shadow-redefine-flat hover:shadow-redefine-flat-hover transition-shadow" onclick="scrollToMain()" role="button" tabindex="0" aria-label="阅读最新文章" >
+                    <i class="fa-solid fa-arrow-down fa-fw fa-lg group-hover:translate-y-1 transition-transform"></i>
+                </div>
+                <div class="social-contacts px-6 py-3 bg-gray-300/50 dark:bg-gray-500/40 backdrop-blur-lg border border-white/20 dark:border-gray-500/30 shadow-redefine-flat rounded-full flex flex-row gap-3 items-center">
+                    
+                        
+                            
+                            
+                            
+                            
+                            
+                            
+                                <span class="social-contact-item">
+                                    <a target="_blank" rel="noopener" aria-label="GitHub 个人主页" href="https://github.com/Elohim000">
+                                        <i class="fa-brands fa-github fa-fw fa-lg"></i>
+                                    </a>
+                                </span>
+                            
+                        
+                    
+                        
+                            
+                            
+                            
+                            
+                            
+                            
+                                
+                                <span class="social-contact-item email">
+                                    <a href="mailto:1933463088@qq.com" aria-label="QQ 邮箱" title="QQ 邮箱">
+                                        <i class="fa-brands fa-qq fa-fw fa-lg"></i>
+                                    </a>
+                                </span>
+                            
+                        
+                    
+                        
+                    
+                        
+                    
+                        
+                    
+                    
+                </div>
+            </div>
+        
+    </div>
+    <style>
+        /* Mobile-specific QR code styles */
+        .qr-toggle-item.qr-active .qr-popup {
+            visibility: visible !important;
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+        
+        /* Prevent button from staying in focus/hover state on mobile */
+        @media (hover: none) and (pointer: coarse) {
+            .qr-toggle-item:focus,
+            .qr-toggle-item:hover {
+                background-color: transparent;
+            }
+            
+            .qr-toggle-item .qr-trigger:focus,
+            .qr-toggle-item .qr-trigger:hover {
+                background-color: transparent;
+                color: inherit;
+            }
+            
+            /* Only show active state when explicitly toggled */
+            .qr-popup {
+                visibility: hidden !important;
+                opacity: 0 !important;
+            }
+        }
+    </style>
+</div>
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar has-home-banner">
+        <div class="left">
+            
+            <a class="logo-title" href="/">
+                <h1>
+                Elohim的小屋
+                </h1>
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="active" aria-current="page"
+                                   href="/"
+                                        >
+                                    <i class="fa-solid fa-house fa-fw"></i>
+                                    首页
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/archives/"
+                                        >
+                                    <i class="fa-solid fa-box-archive fa-fw"></i>
+                                    归档
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/gallery/"
+                                        >
+                                    <i class="fa-regular fa-images fa-fw"></i>
+                                    相册
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/bookmarks/"
+                                        >
+                                    <i class="fa-solid fa-bookmark fa-fw"></i>
+                                    书签
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/about/"
+                                        >
+                                    <i class="fa-solid fa-user fa-fw"></i>
+                                    关于
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                    
+                        <li class="navbar-item search search-popup-trigger" data-elo-nav-action role="button" tabindex="0" aria-label="站内搜索">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </li>
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                    <div class="icon-item search search-popup-trigger" data-elo-nav-action role="button" tabindex="0" aria-label="站内搜索"><i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                
+                <div class="icon-item navbar-bar" data-elo-nav-action role="button" tabindex="0" aria-label="导航菜单" aria-controls="elo-mobile-navbar" aria-expanded="false">
+                    <div class="navbar-bar-middle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div id="elo-mobile-navbar" inert aria-hidden="true" class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/"
+                        >
+                            <span>
+                                首页
+                            </span>
+                            
+                                <i class="fa-solid fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/archives/"
+                        >
+                            <span>
+                                归档
+                            </span>
+                            
+                                <i class="fa-solid fa-box-archive fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/gallery/"
+                        >
+                            <span>
+                                相册
+                            </span>
+                            
+                                <i class="fa-regular fa-images fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/bookmarks/"
+                        >
+                            <span>
+                                书签
+                            </span>
+                            
+                                <i class="fa-solid fa-bookmark fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/about/"
+                        >
+                            <span>
+                                关于
+                            </span>
+                            
+                                <i class="fa-solid fa-user fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+
+            
+            
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/categories/"
+                        >
+                            <span>分类</span>
+                            <i class="fa-solid fa-folder-open fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/tags/"
+                        >
+                            <span>标签</span>
+                            <i class="fa-solid fa-tags fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">7</div>
+        <div class="label text-third-text-color text-sm">标签</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">2</div>
+        <div class="label text-third-text-color text-sm">分类</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">6</div>
+        <div class="label text-third-text-color text-sm">文章</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+			<div class="home-sidebar-container">
+    <div class="sticky-container sticky">
+        
+        
+            <div class="sidebar-content">
+                <div class="avatar flex justify-center">
+    <img src="/img/touxiang.jpg">
+</div>
+                <div class="author flex flex-col justify-center my-2.5 mx-0">
+    <div class="name">Elohim000</div>
+    
+        <div class="label">Lv1</div>
+    
+</div>
+                <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">7</div>
+        <div class="label text-third-text-color text-sm">标签</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">2</div>
+        <div class="label text-third-text-color text-sm">分类</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">6</div>
+        <div class="label text-third-text-color text-sm">文章</div>
+    </a>
+</div>
+            </div>
+            
+                <div class="sidebar-links"   marginTop >
+                    <div class="site-info">
+                        <div class="site-name">Elohim的小屋</div>
+                        
+                    </div>
+                    
+                        
+                            
+                                <a class="links" href="/categories/">
+                                    
+                                        <i class="fa-solid fa-folder-open icon-space"></i>
+                                    
+                                    <span class="link-name">分类</span>
+                                </a>
+                            
+                        
+                            
+                                <a class="links" href="/tags/">
+                                    
+                                        <i class="fa-solid fa-tags icon-space"></i>
+                                    
+                                    <span class="link-name">标签</span>
+                                </a>
+                            
+                        
+                    
+                </div>
+            
+        
+
+    </div>
+</div>
+
+			
+
+			<div class="main-content">
+				<div class="home-content-container">
+    <ul class="home-article-list">
+        
+            <li class="home-article-item">
+
+                
+
+                
+
+                
+                <div class="flex flex-col gap-5 px-7 pb-7 pt-7">
+                    <h3 class="home-article-title">
+                        <a href="/2026/08/31/%E6%82%AC%E8%80%8C%E6%9C%AA%E5%86%B3%E7%9A%84%E4%BA%8B%E7%89%A9/">
+                            悬而未决的事物
+                        </a>
+                    </h3>
+
+                    <div class="home-article-content markdown-body">
+                        
+                            
+                            六月底，期末一考完，一股紧迫感便毫无来由地压了下来，好像再不联系老师、再不去写简历，就要错过什么似的。我匆匆赶出一版简历，写到一半才发觉：自己上了三年学，竟没有一件拿得出手的成绩。为了竞赛加分，我努力了两年，到头来却没有一个国奖；做过的项目，不过是一堆课程设计，撑不起任何像样的能力。我不禁问自己：真的要读研吗？
+我无疑是想读的。我还从没进过实验室，没有拥有过一张属于自己的工位。我想随大流地读...
+                        
+                    </div>
+
+                    <div class="home-article-meta-info-container">
+    <div class="home-article-meta-info">
+        <span><i class="fa-solid fa-calendars"></i>&nbsp;
+            <span class="home-article-date" data-date="Mon Aug 31 2026 22:39:00 GMT+0800">
+                
+                    2026-08-31
+                
             </span>
-            <span class="card-archive-list-count">1</span>
-          </a>
-        </li>
-      
-        <li class="card-archive-list-item">
-          <a class="card-archive-list-link" href="/archives/2026/06/">
-            <span class="card-archive-list-date">
-              六月 2026
+        </span>
+        
+            <span class="home-article-category">
+                <i class="fa-solid fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/%E9%9A%8F%E7%AC%94/">随笔</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+        
+        
+            <span class="home-article-tag">
+                <i class="fa-solid fa-tags"></i>&nbsp;
+                <ul>
+                    
+                        <li>
+                            
+                            <a href="/tags/%E9%9A%8F%E7%AC%94/">随笔</a>&nbsp;
+                        </li>
+                    
+                </ul>
             </span>
-            <span class="card-archive-list-count">2</span>
-          </a>
-        </li>
-      
-        <li class="card-archive-list-item">
-          <a class="card-archive-list-link" href="/archives/2026/05/">
-            <span class="card-archive-list-date">
-              五月 2026
+        
+    </div>
+
+    <a href="/2026/08/31/%E6%82%AC%E8%80%8C%E6%9C%AA%E5%86%B3%E7%9A%84%E4%BA%8B%E7%89%A9/">阅读全文<span class="seo-reader-text">悬而未决的事物</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
+</div>
+
+                </div>
+            </li>
+        
+            <li class="home-article-item">
+
+                
+
+                
+                    
+                
+
+                
+                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
+                        <a href="/2026/05/31/modern_control_theory/">
+                            <img src="/img/modern_control_theory/cover-thumb.webp" alt="现代控制理论复习思维导图" class="w-full h-full object-cover dark:brightness-75 transition-all" />
+                        </a>
+                    </div>
+                
+                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
+                    <h3 class="home-article-title">
+                        <a href="/2026/05/31/modern_control_theory/">
+                            现代控制理论复习思维导图
+                        </a>
+                    </h3>
+
+                    <div class="home-article-content markdown-body">
+                        
+                            
+                            现代控制理论复习思维导图
+复习主线
+
+现控的复习主要分为两部分，一是以控制系统能控能观为考察点的状态空间和具体能控能观分析
+二是由李雅普诺夫稳定性和状态反馈、状态观测器以及最优控制、估计为主的系统整体分析
+
+状态空间模型
+状态空间模型的基本形式为：
+
+其中， 为状态向量， 为输入向量， 为输出向量； 为系统矩阵， 为输入矩阵， 为输出矩阵， 为直接传递矩阵。
+由物理机理建立动态方程
+状态变量...
+                        
+                    </div>
+
+                    <div class="home-article-meta-info-container">
+    <div class="home-article-meta-info">
+        <span><i class="fa-solid fa-calendars"></i>&nbsp;
+            <span class="home-article-date" data-date="Mon Jun 01 2026 00:00:00 GMT+0800">
+                
+                    2026-06-01
+                
             </span>
-            <span class="card-archive-list-count">3</span>
-          </a>
-        </li>
-      
+        </span>
+        
+            <span class="home-article-category">
+                <i class="fa-solid fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/%E7%AC%94%E8%AE%B0/">笔记</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+        
+        
+            <span class="home-article-tag">
+                <i class="fa-solid fa-tags"></i>&nbsp;
+                <ul>
+                    
+                        <li>
+                            
+                            <a href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a>&nbsp;
+                        </li>
+                    
+                        <li>
+                            | 
+                            <a href="/tags/%E7%8E%B0%E4%BB%A3%E6%8E%A7%E5%88%B6%E7%90%86%E8%AE%BA/">现代控制理论</a>&nbsp;
+                        </li>
+                    
+                </ul>
+            </span>
+        
+    </div>
+
+    <a href="/2026/05/31/modern_control_theory/">阅读全文<span class="seo-reader-text">现代控制理论复习思维导图</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
+</div>
+
+                </div>
+            </li>
+        
+            <li class="home-article-item">
+
+                
+
+                
+
+                
+                <div class="flex flex-col gap-5 px-7 pb-7 pt-7">
+                    <h3 class="home-article-title">
+                        <a href="/2026/05/31/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86%E4%B8%8A/">
+                            大学物理上
+                        </a>
+                    </h3>
+
+                    <div class="home-article-content markdown-body">
+                        
+                            
+                            
+关于大物
+
+
+这份笔记最早是我高中第一次接触到物理竞赛时开始做的，虽然最后并没有拿到足够好的成绩，但是提前接触的物理思维与方法对我后来在物理方面的学习有着诸多益处，到了大学之后发现大物课上老师讲的大部分知识点都已经学过，于是就把剩余的大物笔记也添加进了这份笔记里，所以下面的内容可能有很多其实并不涉及大物，而是还在高中物理的范畴内，现在把这份笔记全部整理成电子版，以供我未来回头看时还能想起高...
+                        
+                    </div>
+
+                    <div class="home-article-meta-info-container">
+    <div class="home-article-meta-info">
+        <span><i class="fa-solid fa-calendars"></i>&nbsp;
+            <span class="home-article-date" data-date="Mon Jun 01 2026 00:00:00 GMT+0800">
+                
+                    2026-06-01
+                
+            </span>
+        </span>
+        
+            <span class="home-article-category">
+                <i class="fa-solid fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/%E7%AC%94%E8%AE%B0/">笔记</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+        
+        
+            <span class="home-article-tag">
+                <i class="fa-solid fa-tags"></i>&nbsp;
+                <ul>
+                    
+                        <li>
+                            
+                            <a href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a>&nbsp;
+                        </li>
+                    
+                        <li>
+                            | 
+                            <a href="/tags/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86/">大学物理</a>&nbsp;
+                        </li>
+                    
+                </ul>
+            </span>
+        
+    </div>
+
+    <a href="/2026/05/31/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86%E4%B8%8A/">阅读全文<span class="seo-reader-text">大学物理上</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
+</div>
+
+                </div>
+            </li>
+        
+            <li class="home-article-item">
+
+                
+
+                
+                    
+                
+
+                
+                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
+                        <a href="/2026/05/17/Motion-control-system/">
+                            <img src="/img/Motion-control-system/cover-thumb.webp" alt="运动控制系统复习思维导图" class="w-full h-full object-cover dark:brightness-75 transition-all" />
+                        </a>
+                    </div>
+                
+                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
+                    <h3 class="home-article-title">
+                        <a href="/2026/05/17/Motion-control-system/">
+                            运动控制系统复习思维导图
+                        </a>
+                    </h3>
+
+                    <div class="home-article-content markdown-body">
+                        
+                            
+                            运动控制系统思维导图
+
+总体复习脉络
+这张思维导图可以按两条主线复习。
+第一条是直流调速系统：
+系统基础转速开环转速闭环电流截止负反馈转速、电流双闭环系统校正双闭环调节器工程设计
+第二条是交流调速系统：
+异步电动机变压调速变压变频调速转差频率控制电力电子变频器
+复习时要把握三个层次：
+
+结构层：系统由哪些环节组成，例如功率变换器、电动机、反馈环节、调节器。
+
+公式层：机械特性、静差率、闭环速...
+                        
+                    </div>
+
+                    <div class="home-article-meta-info-container">
+    <div class="home-article-meta-info">
+        <span><i class="fa-solid fa-calendars"></i>&nbsp;
+            <span class="home-article-date" data-date="Mon May 18 2026 00:00:00 GMT+0800">
+                
+                    2026-05-18
+                
+            </span>
+        </span>
+        
+            <span class="home-article-category">
+                <i class="fa-solid fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/%E7%AC%94%E8%AE%B0/">笔记</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+        
+        
+            <span class="home-article-tag">
+                <i class="fa-solid fa-tags"></i>&nbsp;
+                <ul>
+                    
+                        <li>
+                            
+                            <a href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a>&nbsp;
+                        </li>
+                    
+                        <li>
+                            | 
+                            <a href="/tags/%E8%BF%90%E6%8E%A7/">运控</a>&nbsp;
+                        </li>
+                    
+                </ul>
+            </span>
+        
+    </div>
+
+    <a href="/2026/05/17/Motion-control-system/">阅读全文<span class="seo-reader-text">运动控制系统复习思维导图</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
+</div>
+
+                </div>
+            </li>
+        
+            <li class="home-article-item">
+
+                
+
+                
+                    
+                
+
+                
+                    <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
+                        <a href="/2026/05/17/mobile_robotics/">
+                            <img src="/img/mobile_robotics/cover-thumb.webp" alt="移动机器人复习思维导图" class="w-full h-full object-cover dark:brightness-75 transition-all" />
+                        </a>
+                    </div>
+                
+                <div class="flex flex-col gap-5 px-7 pb-7 pt-5">
+                    <h3 class="home-article-title">
+                        <a href="/2026/05/17/mobile_robotics/">
+                            移动机器人复习思维导图
+                        </a>
+                    </h3>
+
+                    <div class="home-article-content markdown-body">
+                        
+                            
+                            移动机器人课程复习思维导图
+
+复习主线
+移动机器人课程可按三条主线复习：
+
+运动：腿式结构、轮式移动机构、运动学、机动性、工作空间。
+感知：传感器分类、编码器、GPS、双目视觉、相机标定、图像处理。
+定位与导航：信任度、马尔可夫定位、路径规划、避障。
+
+
+运动
+腿的构造与稳定
+自由度
+
+一条腿至少需要 2 个自由度，才能完成向前移动。
+多数情况下，每条腿约 3 个自由度。
+常见关节角示例：
+...
+                        
+                    </div>
+
+                    <div class="home-article-meta-info-container">
+    <div class="home-article-meta-info">
+        <span><i class="fa-solid fa-calendars"></i>&nbsp;
+            <span class="home-article-date" data-date="Mon May 18 2026 00:00:00 GMT+0800">
+                
+                    2026-05-18
+                
+            </span>
+        </span>
+        
+            <span class="home-article-category">
+                <i class="fa-solid fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/%E7%AC%94%E8%AE%B0/">笔记</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+        
+        
+            <span class="home-article-tag">
+                <i class="fa-solid fa-tags"></i>&nbsp;
+                <ul>
+                    
+                        <li>
+                            
+                            <a href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a>&nbsp;
+                        </li>
+                    
+                        <li>
+                            | 
+                            <a href="/tags/%E7%A7%BB%E5%8A%A8%E6%9C%BA%E5%99%A8%E4%BA%BA/">移动机器人</a>&nbsp;
+                        </li>
+                    
+                </ul>
+            </span>
+        
+    </div>
+
+    <a href="/2026/05/17/mobile_robotics/">阅读全文<span class="seo-reader-text">移动机器人复习思维导图</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
+</div>
+
+                </div>
+            </li>
+        
+            <li class="home-article-item">
+
+                
+
+                
+
+                
+                <div class="flex flex-col gap-5 px-7 pb-7 pt-7">
+                    <h3 class="home-article-title">
+                        <a href="/2026/05/15/my-first-post/">
+                            欢迎来到我的个人网站
+                        </a>
+                    </h3>
+
+                    <div class="home-article-content markdown-body">
+                        
+                            
+                            建站初衷
+一直想有一个属于自己的角落，用来记录学习过程中的点滴。无论是复习笔记、技术踩坑，还是阅读感悟，都可以沉淀在这里。
+
+学而时习之，不亦说乎。 —— 《论语》
+
+网站内容规划
+📖 复习笔记
+整理各科目的知识体系，方便随时回顾。笔记会以清晰的结构呈现，配合代码示例和图解。
+✍️ 技术文章
+分享编程学习过程中的经验与思考，涵盖前端、后端、工具链等方面。
+📚 阅读杂记
+记录读书笔记和随感...
+                        
+                    </div>
+
+                    <div class="home-article-meta-info-container">
+    <div class="home-article-meta-info">
+        <span><i class="fa-solid fa-calendars"></i>&nbsp;
+            <span class="home-article-date" data-date="Sat May 16 2026 00:00:00 GMT+0800">
+                
+                    2026-05-16
+                
+            </span>
+        </span>
+        
+            <span class="home-article-category">
+                <i class="fa-solid fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/%E9%9A%8F%E7%AC%94/">随笔</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+        
+        
+            <span class="home-article-tag">
+                <i class="fa-solid fa-tags"></i>&nbsp;
+                <ul>
+                    
+                        <li>
+                            
+                            <a href="/tags/%E9%9A%8F%E7%AC%94/">随笔</a>&nbsp;
+                        </li>
+                    
+                        <li>
+                            | 
+                            <a href="/tags/%E5%8D%9A%E5%AE%A2/">博客</a>&nbsp;
+                        </li>
+                    
+                </ul>
+            </span>
+        
+    </div>
+
+    <a href="/2026/05/15/my-first-post/">阅读全文<span class="seo-reader-text">欢迎来到我的个人网站</span>&nbsp;<i class="fa-solid fa-angle-right"></i></a>
+</div>
+
+                </div>
+            </li>
+        
     </ul>
-  </div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fas fa-chart-line"></i><span>网站信息</span></div><div class="webinfo"><div class="webinfo-item"><div class="item-name">文章数目 :</div><div class="item-count">6</div></div><div class="webinfo-item"><div class="item-name">本站总字数 :</div><div class="item-count">21k</div></div><div class="webinfo-item"><div class="item-name">本站访客数 :</div><div class="item-count" id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">本站总浏览量 :</div><div class="item-count" id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">最后更新时间 :</div><div class="item-count" id="last-push-date" data-lastPushDate="2026-09-06T13:17:12.634Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2026 By Elohim000</span></div><div class="footer_custom_text">学无止境，日拱一卒。</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.5"></script><script src="/js/main.js?v=5.5.5"></script><script src="https://cdn.jsdelivr.net/npm/node-snackbar@0.1.16/dist/snackbar.min.js"></script><div class="js-pjax"><script>window.typedJSFn = {
-  init: str => {
-    window.typed = new Typed('#subtitle', Object.assign({
-      strings: str,
-      startDelay: 300,
-      typeSpeed: 150,
-      loop: true,
-      backSpeed: 50,
-    }, null))
-  },
-  run: subtitleType => {
-    if (false) {
-      if (typeof Typed === 'function') {
-        subtitleType()
-      } else {
-        btf.getScript('https://cdn.jsdelivr.net/npm/typed.js@3.0.0/dist/typed.umd.min.js').then(subtitleType)
-      }
-    } else {
-      subtitleType()
-    }
-  },
-  processSubtitle: (content, extraContents = []) => {
-    if (false) {
-      const sub = [].slice()
 
-      if (extraContents.length > 0) {
-        sub.unshift(...extraContents)
-      }
+    <div class="home-paginator px-7 py-5">
+        <div class="paginator">
+	<span class="page-number current">1</span>
+</div>
+  
+    </div>
+</div>
 
-      if (typeof content === 'string') {
-        sub.unshift(content)
-      } else if (Array.isArray(content)) {
-        sub.unshift(...content)
-      }
+			</div>
 
-      sub.length > 0 && typedJSFn.init(sub)
-    } else {
-      document.getElementById('subtitle').textContent = typeof content === 'string' ? content :
-        (Array.isArray(content) && content.length > 0 ? content[0] : '')
-    }
-  }
-}
-btf.addGlobalFn('pjaxSendOnce', () => { typed.destroy() }, 'typedDestroy')
-</script></div><script>
-document.addEventListener('DOMContentLoaded', function() {
-  var el = document.getElementById('subtitle');
-  if (!el || typeof Typed === 'undefined') return;
-  new Typed('#subtitle', {
-    strings: ['即使没有太阳，我的心中依旧天光乍现。', '卷，都卷，卷点好啊/(ㄒoㄒ)/~~'],
-    typeSpeed: 120,
-    backSpeed: 80,
-    startDelay: 500,
-    backDelay: 3000,
-    loop: true,
-    showCursor: true,
-    cursorChar: '|'
-  });
-});
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+        <div class="text-center">
+            &copy; 2026&nbsp;&nbsp;<i class="fa-solid fa-heart fa-beat" style="--fa-animation-duration: 0.5s; color: #f54545"></i>&nbsp;&nbsp;<a href="/">Elohim000</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        共撰写了 6 篇文章
+                    </span>
+                    
+                        <span>
+                            共 21k 字
+                        </span>
+                    
+                </p>
+            
+        </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">由 <?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"/></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a> 驱动</span>
+            <span class="text-sm lg:block">主题&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                博客已运行 <span class="odometer" id="runtime_days" ></span> 天 <span class="odometer" id="runtime_hours"></span> 小时 <span class="odometer" id="runtime_minutes"></span> 分钟 <span class="odometer" id="runtime_seconds"></span> 秒
+            </div>
+        
+        
+            <script data-swup-reload-script>
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+            
+                
+        
+                
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+
+	<div class="right-side-tools-container hide">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog fa-spin"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="图片查看器">
+	<button class="image-viewer-close" type="button" aria-label="关闭">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="上一页">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="关闭">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="下一页">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+	<div class="search-pop-overlay">
+	<div class="popup search-popup">
+		<div class="search-header">
+			<span class="search-input-field-pre">
+				<i class="fa-solid fa-keyboard"></i>
+			</span>
+			<div class="search-input-container">
+				<input autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="站内搜索您需要的内容..." spellcheck="false" type="search" class="search-input">
+			</div>
+			<span class="popup-btn-close">
+				<i class="fa-solid fa-times"></i>
+			</span>
+		</div>
+		<div id="search-result">
+			<div id="no-result">
+				<i class="fa-solid fa-spinner fa-spin-pulse fa-5x fa-fw"></i>
+			</div>
+		</div>
+	</div>
+</div>
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
 </script>
-<script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
+
+
+
+
+	
+<script src="/js/build/main.js" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
+
+
+
+
+
+
+
+  
+<script src="/js/build/libs/Typed.min.js"></script>
+
+
+
+
+
+
+
+
+    
+<script src="/js/build/libs/minimasonry.min.js" data-swup-reload-script=""></script>
+
+
+
+
+<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+
+
+
+	
+	<div id="aplayer" class="aplayer-narrow elo-player-initial elo-theme-art"></div>
+
+<script src="/js/build/libs/APlayer.min.js"></script>
+
+
+<script src="/js/build/plugins/aplayer.js"></script>
+
+
+	
+</body>
+
+</html>
