@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="studio-key" content="__STUDIO_KEY__">
+<title>Elohim 的小屋 · 写作工作台</title>
+<link rel="icon" href="/studio.ico">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap bar">
+ <button id="brand" aria-label="回到文章库"><img class="sail" alt="" src="/studio.svg"><span>Elohim 的小屋</span></button>
+ <nav aria-label="管理区"><button class="on" data-page="articles"><i data-ico="book"></i>文章</button><button data-page="home"><i data-ico="home"></i>首页</button><button data-page="music"><i data-ico="music"></i>音乐</button><button data-page="review"><i data-ico="check"></i>发布检查</button></nav>
+ <div class="bar tools"><span class="local" title="本机运行，不会自动提交或发布"><em></em>本地</span><button class="btn" id="live"><i data-ico="monitor"></i>整站预览</button></div>
+</div></header>
+<main class="wrap">
+ <div role="status" aria-live="polite" id="message" hidden></div>
+ <section id="articles">
+  <div class="banner">
+   <img id="sea" alt="" src="/img/wallpapers/cover-sea.jpg">
+   <div class="heroCopy"><div class="eyebrow">ELOHIM &nbsp;/&nbsp; JOURNAL</div><h1>文章库</h1><p id="libraryStats">正在读取文章…</p></div>
+   <button id="new" class="btn write"><i data-ico="pen"></i>新建文章</button>
+  </div>
+  <div class="filters bar"><div class="tabs" id="tabs" aria-label="文章范围"></div>
+  <label class="searchBox"><i data-ico="search"></i><input id="filter" type="search" autocomplete="off" aria-label="搜索文章、标签" placeholder="搜索文章、标签"><kbd>/</kbd></label></div>
+  <div class="library"><div class="tableHead entry"><span>文章标题</span><span>分类</span><span>创建时间</span><span>更新时间</span><span></span></div><div id="lib"></div></div>
+ </section>
+ <section id="workspace" hidden>
+  <div class="bar boxHeader"><div class="bar"><button id="back" class="plain"><i data-ico="back"></i>文章库</button><span class="divider"></span><span id="filemeta" class="muted"></span></div>
+   <div class="bar buttons"><button id="articlePreview" class="plain" title="预览当前 Markdown，不会保存或构建整站"><i data-ico="eye"></i>预览</button><button id="draft" class="btn" title="只保存在本机，Ctrl + S">存草稿</button><button id="savePost" class="btn primary" title="保存到博客文章目录，不提交 Git"><i data-ico="save"></i>保存到博客</button></div>
+  </div>
+  <div class="writing">
+   <article class="editor surface">
+    <input id="title" class="headline" placeholder="文章标题" aria-label="文章标题" autocomplete="off">
+    <div class="toolbar bar" aria-label="编辑工具"><button data-edit="h" title="二级标题"><i data-ico="heading"></i></button><button data-edit="b" title="加粗"><i data-ico="bold"></i></button><button data-edit="i" title="斜体"><i data-ico="italic"></i></button><span class="divider"></span><button data-edit="quote" title="引用"><i data-ico="quote"></i></button><button data-edit="list" title="列表"><i data-ico="list"></i></button><button data-edit="code" title="代码"><i data-ico="code"></i></button><button data-edit="math" title="插入公式"><i data-ico="formula"></i></button><button data-edit="link" title="超链接"><i data-ico="link"></i></button><button data-image="body" title="上传并插入图片"><i data-ico="image"></i></button><button id="focus" title="专注写作" aria-label="切换专注模式"><i data-ico="expand"></i></button></div>
+    <textarea id="body" placeholder="从这里开始写作…&#10;&#10;支持 Markdown，可粘贴或拖入图片。" aria-label="Markdown 正文" spellcheck="false"></textarea>
+    <div class="bar footnote"><span id="saved">未保存</span><span id="count">0 字</span><span>Markdown</span></div>
+   </article>
+   <aside class="inspector surface">
+    <h3>文章设置</h3>
+    <div class="formGroup">
+     <div class="categoryField"><div class="bar"><label for="category">分类</label><button id="newCategory" class="textAction"><i data-ico="plus"></i>新建分类</button></div><select id="category" aria-label="文章分类"></select></div>
+     <label>标签<input id="tags" placeholder="多个标签以逗号分隔"></label>
+    </div>
+    <div class="formGroup">
+     <label>创建时间<input id="created" type="datetime-local" step="60"></label>
+     <div class="bar"><label for="updated">更新时间</label><label class="switch"><input type="checkbox" id="autoUpdated">保存时更新</label></div>
+     <input id="updated" type="datetime-local" aria-label="更新时间" step="60">
+     <p class="caption" id="dateHint"></p>
+    </div>
+    <div class="formGroup">
+     <div class="bar"><label>文章封面</label><button class="textAction" data-image="cover">从电脑选择</button></div>
+     <button class="coverPick" data-image="cover" aria-label="更换封面"><img id="coverPic" alt="" hidden><span><i data-ico="image"></i>添加封面</span></button>
+     <label class="switch"><input type="checkbox" id="math">渲染数学公式</label>
+    </div>
+    <details id="more"><summary>摘要、地址与顶部图<i data-ico="down"></i></summary><div class="stack">
+     <label>摘要<textarea id="description" rows="3"></textarea></label>
+     <label>文件名<input id="slug" autocomplete="off" placeholder="默认使用标题，保存后固定"></label>
+     <label>封面路径<input id="cover" placeholder="/img/…"></label>
+     <label>文章顶部图<span class="bar fileRow"><input id="top" placeholder="沿用封面"><button class="btn" data-image="top">上传</button></span></label>
+    </div></details>
+   </aside>
+  </div>
+ </section>
+ <section id="home" hidden>
+  <div class="bar viewHeader"><div><h2>首页外观</h2><p>开场、封面与打字机文案</p></div><button class="btn primary" id="saveHome"><i data-ico="save"></i>保存首页</button></div>
+  <div class="homeGrid">
+   <div><div class="stage"><img alt="" id="scene"><div class="stageInner"><strong>Elohim 的小屋</strong><span id="sample"></span></div><div class="stageMode"><button class="on" data-mode="light"><i data-ico="sun"></i>浅色</button><button data-mode="dark"><i data-ico="moon"></i>深色</button></div></div>
+    <div class="posters"><div><div class="bar"><h4>浅色背景</h4><button data-image="light" class="textAction">更换图片</button></div><button data-image="light" class="poster"><img id="lightPic" alt="浅色封面"></button><input id="light" aria-label="浅色背景路径"></div><div><div class="bar"><h4>深色背景</h4><button data-image="dark" class="textAction">更换图片</button></div><button data-image="dark" class="poster"><img id="darkPic" alt="深色封面"></button><input id="dark" aria-label="深色背景路径"></div></div>
+   </div>
+   <div class="surface stack homeText"><h3>首页文案</h3><label>开场文字<textarea id="opening" rows="3" placeholder="两行交错显示"></textarea></label><p class="caption">两行交错显示，保留原来的动画节奏。</p><label>打字机文字<textarea id="quotes" rows="6" placeholder="每行一句"></textarea></label><p class="caption">每行一句，按顺序循环。左侧展示第一句。</p></div>
+  </div>
+ </section>
+ <section id="music" hidden>
+  <div class="bar viewHeader"><div><h2>音乐与歌单</h2><p id="songCount"></p></div><div class="bar"><button class="btn" id="findMusic"><i data-ico="search"></i>搜索音乐</button><button id="importMusic" class="btn primary"><i data-ico="plus"></i>添加音乐</button></div></div>
+  <div class="musicGrid">
+   <div class="album"><div class="vinyl"></div><div class="sleeve"><img id="sleeve" src="/img/wallpapers/cover-sea.jpg" alt=""><div><span>PLAYLIST &nbsp; / &nbsp; 01</span><strong>小屋歌单</strong></div></div></div>
+   <div class="musicList surface"><div class="bar"><h3>本地曲目</h3><button id="saveOrder" class="textAction" disabled>保存顺序</button></div><div id="songs"></div><p class="caption">用上下箭头调整播放顺序，不会移动或删除原文件。</p></div>
+  </div>
+ </section>
+ <section id="review" hidden>
+  <div class="bar viewHeader"><div><h2>发布检查</h2><p>核对改动与站点资源，不会自动提交或推送。</p></div><button id="refresh" class="btn"><i data-ico="refresh"></i>重新检查</button></div>
+  <div class="checkGrid"><div class="surface stack"><h3>文件与公式</h3><div id="checks"></div><div id="buildChecks"></div><button id="checkBuild" class="btn primary"><i data-ico="monitor"></i>生成整站预览</button></div><div class="surface stack"><h3>Git 工作区</h3><pre id="status"></pre><details><summary>已跟踪文件的改动统计<i data-ico="down"></i></summary><pre id="stat"></pre></details><details><summary>文章和主题配置差异<i data-ico="down"></i></summary><pre id="diff"></pre></details><p class="caption">新文件不出现在差异里。请在 GitHub Desktop 只勾选这次需要发布的文件。</p></div></div>
+ </section>
+</main>
+<input type="file" hidden id="picker" accept="image/png,image/jpeg,image/webp,image/gif">
+<dialog id="musicDialog" class="panelDialog">
+ <div class="bar"><h3 id="musicTitle">添加音乐</h3><button class="iconBtn" id="closeMusic" aria-label="关闭"><i data-ico="x"></i></button></div>
+ <div id="sourcePanel" class="stack">
+  <label>查找范围<select id="provider"><option value="jbsou">华语 MP3 · 煎饼搜</option><option value="metadata">华语等曲目信息 · LRCLIB</option><option value="audius">作者开放下载 · Audius（MP3 / PCM WAV）</option></select></label>
+  <div class="pair"><label>歌名<input id="query" type="search" placeholder="小宇"></label><label>歌手<input type="search" id="singer" placeholder="蓝心羽"></label></div>
+  <button id="search" class="btn primary"><i data-ico="search"></i>搜索</button><p id="note">可查找歌名、歌手和时长。需要音频文件时请选择开放下载。</p><div id="hits"></div>
+ </div>
+ <div id="uploadPanel" class="stack">
+  <label id="drop" class="drop"><i data-ico="upload"></i>拖入音频或点击选择文件<input type="file" id="audio" accept=".mp3,.flac,.wav,.m4a,.ogg"><small id="filename">MP3 / FLAC / WAV / M4A / OGG · 最多 90 MB</small></label>
+  <div class="pair"><label>歌名<input id="name"></label><label>歌手<input id="artist"></label></div>
+  <label>歌词 · 可选 UTF-8 LRC<input type="file" accept=".lrc" id="lyrics"></label>
+  <label>音乐封面<span class="bar fileRow"><input id="songCover" placeholder="默认使用首页封面"><button data-image="songCover" class="btn">上传</button></span></label>
+  <label class="switch"><input type="checkbox" id="instrumental">纯音乐</label>
+  <button id="add" class="btn primary">复制文件并加入歌单</button>
+ </div>
+ <div class="dialogNotice" id="musicNotice" role="status" hidden></div>
+</dialog>
+<dialog id="modal"><div class="bar"><span id="renderInfo"></span><div class="bar"><a id="separate" target="_blank" rel="noopener noreferrer">新窗口查看 ↗</a><button id="close" class="btn">关闭</button></div></div><iframe id="frame" title="本地博客预览" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe></dialog>
+<dialog id="categoryDialog" class="panelDialog" aria-labelledby="categoryHeading">
+ <div class="bar"><h3 id="categoryHeading">新建分类</h3><button id="cancelCategory" aria-label="关闭分类窗口"><i data-ico="x"></i></button></div>
+ <label>分类名称<input id="categoryName" placeholder="例如：读书札记" maxlength="48" autocomplete="off"></label>
+ <p id="categoryNotice" role="status">分类会留在本机。保存到博客后，Hexo 会为它生成分类页。</p>
+ <div class="bar end"><button id="useCategory" class="btn primary">创建并选用</button></div>
+</dialog>
+<dialog id="reader" aria-labelledby="readerLabel">
+ <div class="bar readerBar"><div class="bar"><i data-ico="eye"></i><h3 id="readerLabel">Markdown 预览</h3><span>当前内容 · 只读</span></div><button class="btn" id="editAgain"><i data-ico="back"></i>返回编辑</button></div>
+ <p id="readerState" role="status">正在排版…</p>
+ <iframe hidden id="paper" title="当前 Markdown 正文" sandbox="" referrerpolicy="no-referrer"></iframe>
+</dialog>
+<dialog id="confirm" class="panelDialog"><h3>还有未保存的修改</h3><p>离开这一页会放弃当前修改。</p><div class="bar"><button class="btn" id="keep">继续编辑</button><button class="btn primary" id="leave">放弃修改</button></div></dialog>
+</body>
+</html>

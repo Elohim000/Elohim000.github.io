@@ -1,0 +1,12 @@
+# Local drafts, imported images pending save, previews and backups
+/local/
+/preview/
+/test-*/
+/node_modules/
+*.log
+*.tmp
+/*.exe
+/*.dll
+/*.pdb
+/*.exe.config
+/runtime/

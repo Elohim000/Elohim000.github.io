@@ -1,9 +1,4 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>兴庆校区交大活点地图</title><link rel="stylesheet" href="explore.css?v=8f03d5abb6"><script defer src="explore-data.js"></script><script defer src="vendor/d3-7.9.0.min.js"></script><script defer src="explore.js?v=7c99b6096d"></script></head>
-<body>
-<main id="mapApp">
- <section id="mapSurface" tabindex="0" aria-label="矢量校园地图。可点建筑查看详情，或用搜索。方向键平移，正负键缩放。">
- <svg id="campusScene" aria-hidden="true" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="2048" height="2048" viewBox="0 0 2048 2048">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="2048" height="2048" viewBox="0 0 2048 2048">
   <title>西安交通大学兴庆校区平面图 · 校庆图制图重制</title>
   <desc>以校庆图原件为基准，使用可编辑圆角曲线、统一单层阴影、文字网格与原生图标重新制图。所有内容为 SVG 矢量或可编辑文字，无嵌入位图。</desc>
   <g id="base" inkscape:groupmode="layer" inkscape:label="01　底板">
@@ -1847,40 +1842,4 @@
       <rect x="92.995" y="167.965" width="1882.999" height="1815.041" fill="white" rx="53.303"/>
     </clipPath>
   </defs>
-<g id="sceneZones"></g><g id="sceneSelection"></g></svg>
- </section>
- <header class="topBar" aria-label="地图操作">
-  <div class="brand"><span class="seal" aria-hidden="true">交</span><div><span>西安交通大学 · 兴庆校区</span><h1>交大活点地图</h1></div></div>
-  <button id="openSearch" class="searchLaunch" type="button" aria-controls="searchPanel" aria-expanded="false"><span aria-hidden="true" class="glass"></span><span>搜索地点</span><kbd>/</kbd></button>
-  <button id="openLayers" class="layerLaunch" type="button" aria-controls="layersPanel" aria-expanded="false"><span aria-hidden="true">▤</span> 标记 <span id="activeCount" class="count"></span></button>
-  <a class="basic" href="/">博客首页 ↗</a>
- </header>
- <section id="searchPanel" class="sheet" aria-label="搜索地点" hidden>
-  <div class="sheetHeading"><h2>找地点</h2><button id="closeSearch" type="button" class="close" aria-label="关闭搜索">×</button></div>
-  <label for="search" class="visuallyHidden">输入地点、简称或宿舍号</label>
-  <div class="field"><span class="glass" aria-hidden="true"></span><input id="search" type="search" role="combobox" aria-autocomplete="list" aria-controls="results" aria-expanded="false" autocomplete="off" placeholder="钱图、东十九舍、校园卡"><button id="clearSearch" type="button" aria-label="清空搜索">×</button></div>
-  <p class="helper" id="searchStatus" aria-live="polite">搜索所有地点，不受标记筛选限制。</p>
-  <div class="results" id="results" role="listbox" aria-label="搜索结果"></div>
- </section>
- <section id="layersPanel" class="sheet" aria-label="标记筛选" hidden>
-  <div class="sheetHeading"><h2>地图标记</h2><button id="closeLayers" type="button" class="close" aria-label="关闭图层">×</button></div>
-  <div class="preset"><button type="button" id="hideAll">隐藏全部标记</button><button type="button" id="restoreLayers">恢复默认</button></div>
-  <div id="categories" class="categories"></div>
-  <div class="sheetHeading schoolsHeading"><h3>书院范围</h3></div>
-  <div id="collegeList" class="collegeList"></div><p class="helper">点击书院后显示已核对的楼体，不代表正式院界。</p>
-  <a class="basicMobile" href="/">返回博客首页 ↗</a>
- </section>
- <section id="detail" class="detail" aria-label="地点详情" hidden>
-  <div class="detail-top"><div><span id="detailCategory" class="kicker"></span><h2 id="detailTitle"></h2></div><button id="closeDetail" type="button" class="close" aria-label="关闭地点详情">×</button></div>
-  <div id="detailBody"><p id="detailDesc"></p><div id="detailMembers"></div><a id="detailSource" rel="noopener" target="_blank" hidden>查看校方资料 ↗</a></div>
-  </section>
- <nav class="tools" aria-label="视野操作">
-  <button id="zoomIn" type="button" aria-label="放大">＋</button><button id="zoomOut" type="button" aria-label="缩小">−</button>
-  <button id="campus" type="button" aria-label="回到全校">全校</button><button id="backView" type="button" aria-label="回上一视野" disabled>返回</button>
-  <button id="openMove" type="button" aria-label="打开平移按钮" aria-expanded="false">平移</button>
- </nav>
- <div id="movePad" class="movePad" hidden aria-label="平移方向"><button type="button" data-pan="up" aria-label="向上平移">↑</button><button type="button" data-pan="left" aria-label="向左平移">←</button><button type="button" data-pan="down" aria-label="向下平移">↓</button><button type="button" data-pan="right" aria-label="向右平移">→</button></div>
- <output id="mapFoot" class="mapFoot" aria-live="off">兴庆校区示意 · 可离线</output>
- <div id="announcer" class="visuallyHidden" aria-live="polite"></div>
-</main>
-<noscript>交互地图需要 JavaScript。启用后请刷新页面。</noscript></body></html>
+</svg>

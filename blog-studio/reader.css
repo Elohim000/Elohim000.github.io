@@ -1,0 +1,11 @@
+/* Typography for the isolated, script-free, local Pandoc document. */
+:root{color-scheme:light;--slate:#526a7c;--ink:#203b50;--blue:#206a90;--line:#dbe7ee}*{box-sizing:border-box}
+body{margin:0;font:16px/1.94 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:#273f4f;overflow-wrap:anywhere}
+article{max-width:805px;padding:40px 42px 75px;margin:auto}header,h1,h2,h3,h4,h5,h6{color:var(--ink);line-height:1.54;letter-spacing:.01em}
+header{font:600 34px/1.55 Georgia,"Songti SC",SimSun,serif;padding:0 0 22px;border-bottom:1px solid var(--line);margin-bottom:27px}h1{font-size:27px}h2{font-size:23px;margin:1.4em 0 .55em}h3{font-size:19px}h4,h5,h6{font-size:16px}
+p{margin:1em 0}blockquote{margin:1.35em 0;padding:3px 19px;background:#eff6fa;border-left:3px solid #68a7c5;color:#33596f;border-radius:0 9px 9px 0}blockquote p{margin:.45em 0}ul,ol{padding-left:1.6em}
+pre,code{font:14px/1.7 Consolas,monospace}code{padding:2px 5px;border-radius:5px;background:#edf3f7;color:#1a5b78}pre{background:#173447;color:#daf1fb;overflow:auto;padding:17px 20px;border-radius:12px}pre code{padding:0;background:none;color:inherit}hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.link{color:var(--blue);border-bottom:1px dotted #6eabc5}.blank,.placeholder{color:var(--slate);font-size:14px}.blank{padding:55px 5px;text-align:center}.placeholder{background:#edf3f7;border-radius:6px;padding:4px 8px}img{display:block;max-width:100%;height:auto;max-height:62vh;object-fit:contain;margin:1em auto;border-radius:10px}figure{margin:0}figcaption{text-align:center;color:var(--slate);font-size:13px}
+.table{overflow:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--line);text-align:left;padding:7px 13px}th{color:#295872;background:#f1f7fa}
+math{font-family:"Cambria Math",math;font-size:1.07em}math[display=block]{overflow-x:auto;overflow-y:hidden;padding:12px 0;margin:1em 0;font-size:1.22em}
+@media(max-width:600px){article{padding:23px 21px 50px}header{font-size:26px;margin-bottom:20px;padding-bottom:14px}body{font-size:15px}h2{font-size:20px}pre{padding:12px}}
