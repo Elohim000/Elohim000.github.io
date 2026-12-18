@@ -62,3 +62,16 @@ dialog{margin:auto;border-radius:18px;color:inherit;padding:22px;border:none;box
 .entryRow button{padding:9px;color:#235c73;border-radius:8px;background:#edf6f8}
 .entryRow button:last-child{color:#984939;background:#fff3ee}
 .entryRow button:disabled{opacity:.4}
+
+/* More content editors in the same Studio masthead, without horizontal scrolling. */
+.mast nav{flex:1;justify-content:center;gap:clamp(6px,1.15vw,17px)}.mast nav button{font-size:14px;gap:5px}.mast nav .icon{width:16px}.mast #brand{flex:none}.mast .tools{flex:none}
+.studio-feature .viewHeader{flex-wrap:wrap}.studio-feature .surface{min-width:0}
+@media(max-width:930px){.mast>.wrap{height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;padding-top:10px}.mast nav{grid-area:2/1/3/-1;height:auto;min-height:46px;justify-content:start;flex-wrap:wrap;column-gap:clamp(5px,2.1vw,17px);row-gap:0}.mast nav button{min-height:42px}.mast .tools{justify-self:end}}
+@media(max-width:640px){.mast nav button{font-size:13px;padding-inline:3px}.mast nav .icon{width:14px}.musicList .track{flex-wrap:wrap}}
+.songDragHandle{cursor:grab;color:var(--muted)!important}
+.songDragging{opacity:.55}
+.songDropTarget{box-shadow:inset 0 -2px var(--blue)}
+.songManageCover{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center}
+.songManageCover img{width:54px;height:54px;object-fit:cover;border-radius:8px}
+.songManageFoot{margin-top:22px;flex-wrap:wrap}
+.songManageRemove{color:#9a4438}

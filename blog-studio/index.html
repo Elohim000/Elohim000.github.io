@@ -7,12 +7,19 @@
 <title>Elohim 的小屋 · 写作工作台</title>
 <link rel="icon" href="/studio.ico">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/gallery-ui.css">
+<link rel="stylesheet" href="/site-settings.css">
+<link rel="stylesheet" href="/nav-manage-ui.css">
+<script defer src="/gallery-ui.js"></script>
+<script defer src="/music-manage-ui.js"></script>
+<script defer src="/site-settings-ui.js"></script>
+<script defer src="/nav-manage-ui.js"></script>
 <script defer src="/app.js"></script>
 </head>
 <body>
 <header class="mast"><div class="wrap bar">
- <button id="brand" aria-label="回到文章库"><img class="sail" alt="" src="/studio.svg"><span>Elohim 的小屋</span></button>
- <nav aria-label="管理区"><button class="on" data-page="articles"><i data-ico="book"></i>文章</button><button data-page="home"><i data-ico="home"></i>首页</button><button data-page="music"><i data-ico="music"></i>音乐</button><button data-page="bookmarks">书签</button><button data-page="tools">工具导航</button><button data-page="review"><i data-ico="check"></i>发布检查</button></nav>
+ <button id="brand" aria-label="回到文章库"><img class="sail" alt="" src="/studio.svg"><span id="siteBrand">Elohim 的小屋</span></button>
+ <nav aria-label="管理区"><button class="on" data-page="articles"><i data-ico="book"></i>文章</button><button data-page="home"><i data-ico="home"></i>首页</button><button data-page="music"><i data-ico="music"></i>音乐</button><button data-page="bookmarks">书签</button><button data-page="gallery">相册</button><button data-page="settings">站点资料</button><button data-page="tools">顶部导航</button><button data-page="review"><i data-ico="check"></i>发布检查</button></nav>
  <div class="bar tools"><span class="local" title="本机运行，不会自动提交或发布"><em></em>本地</span><button class="btn" id="live"><i data-ico="monitor"></i>整站预览</button></div>
 </div></header>
 <main class="wrap">
@@ -65,9 +72,9 @@
   </div>
  </section>
  <section id="home" hidden>
-  <div class="bar viewHeader"><div><h2>首页外观</h2><p>开场、封面与打字机文案</p></div><button class="btn primary" id="saveHome"><i data-ico="save"></i>保存首页</button></div>
+  <div class="bar viewHeader"><div><h2>首页外观</h2><p>开场、封面与打字机文案。左侧卡片在「站点资料」里编辑。</p></div><button class="btn primary" id="saveHome"><i data-ico="save"></i>保存首页</button></div>
   <div class="homeGrid">
-   <div><div class="stage"><img alt="" id="scene"><div class="stageInner"><strong>Elohim 的小屋</strong><span id="sample"></span></div><div class="stageMode"><button class="on" data-mode="light"><i data-ico="sun"></i>浅色</button><button data-mode="dark"><i data-ico="moon"></i>深色</button></div></div>
+   <div><div class="stage"><img alt="" id="scene"><div class="stageInner"><strong id="sceneTitle">Elohim 的小屋</strong><span id="sample"></span></div><div class="stageMode"><button class="on" data-mode="light"><i data-ico="sun"></i>浅色</button><button data-mode="dark"><i data-ico="moon"></i>深色</button></div></div>
     <div class="posters"><div><div class="bar"><h4>浅色背景</h4><button data-image="light" class="textAction">更换图片</button></div><button data-image="light" class="poster"><img id="lightPic" alt="浅色封面"></button><input id="light" aria-label="浅色背景路径"></div><div><div class="bar"><h4>深色背景</h4><button data-image="dark" class="textAction">更换图片</button></div><button data-image="dark" class="poster"><img id="darkPic" alt="深色封面"></button><input id="dark" aria-label="深色背景路径"></div></div>
    </div>
    <div class="surface stack homeText"><h3>首页文案</h3><label>开场文字<textarea id="opening" rows="3" placeholder="两行交错显示"></textarea></label><p class="caption">两行交错显示，保留原来的动画节奏。</p><label>打字机文字<textarea id="quotes" rows="6" placeholder="每行一句"></textarea></label><p class="caption">每行一句，按顺序循环。左侧展示第一句。</p></div>
@@ -79,11 +86,14 @@
   </div>
   <div id="entries"></div>
  </section>
+ <section class="studio-feature" id="gallery" aria-label="相册" hidden></section>
+ <section class="studio-feature" id="settings" aria-label="站点资料和首页侧栏" hidden></section>
+ <section class="studio-feature" id="tools" aria-label="顶部导航" hidden></section>
  <section id="music" hidden>
   <div class="bar viewHeader"><div><h2>音乐与歌单</h2><p id="songCount"></p></div><div class="bar"><button class="btn" id="findMusic"><i data-ico="search"></i>搜索音乐</button><button id="importMusic" class="btn primary"><i data-ico="plus"></i>添加音乐</button></div></div>
   <div class="musicGrid">
    <div class="album"><div class="vinyl"></div><div class="sleeve"><img id="sleeve" src="/img/wallpapers/cover-sea.jpg" alt=""><div><span>PLAYLIST &nbsp; / &nbsp; 01</span><strong>小屋歌单</strong></div></div></div>
-   <div class="musicList surface"><div class="bar"><h3>本地曲目</h3><button id="saveOrder" class="textAction" disabled>保存顺序</button></div><div id="songs"></div><p class="caption">用上下箭头调整播放顺序，不会移动或删除原文件。</p></div>
+   <div class="musicList surface"><div class="bar"><h3>本地曲目</h3><button id="saveOrder" class="textAction" disabled>保存顺序</button></div><div id="songs"></div><p class="caption">可拖动或用上下箭头排序；移出歌单不会删除原文件。</p></div>
   </div>
  </section>
  <section id="review" hidden>

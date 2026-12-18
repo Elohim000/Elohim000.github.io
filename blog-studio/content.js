@@ -218,6 +218,8 @@ function openSite(siteRoot,studioRoot){
   let folder='uploads';
   if(info.slot==='wallpaper')folder='wallpapers';
   else if(info.slot==='music')folder='music-covers';
+  else if(info.slot==='gallery')folder='gallery';
+  else if(info.slot==='avatar')folder='site';
   else if(info.id){
    const id=text(info.id,110);ok(validPart(id)&&!/[#%]/.test(id),'请先填写有效的文章文件名');
    folder=safeMediaName(id)||'uploads';
@@ -225,7 +227,7 @@ function openSite(siteRoot,studioRoot){
    if(fs.existsSync(orig)){
     const a=article(id);
     const found=[a.cover,a.top,a.body].join('\n').match(/\/img\/([\w\-\u3400-\u9fff]+)\/[^'"<>\s]*\.(?:jpe?g|webp|png|gif)/i);
-    if(found&&validPart(found[1])&&!['wallpapers','site-links','studio','music-covers'].includes(found[1])&&fs.existsSync(within(base,'img',found[1])))folder=found[1];
+    if(found&&validPart(found[1])&&!['wallpapers','site-links','studio','music-covers','gallery','site'].includes(found[1])&&fs.existsSync(within(base,'img',found[1])))folder=found[1];
    }
   }
   const label=safeMediaName(p.parse(String(info.filename||'')).name)||'image';
@@ -282,7 +284,7 @@ function openSite(siteRoot,studioRoot){
     catch(e){list.push({id,title:file,category:'需检查',date:'',error:e.message,draft})}
    }
   }
-  return {...info,categories:categoryList(list),list:list.sort((a,b)=>Number(b.draft)-Number(a.draft)||b.date.localeCompare(a.date))}
+  return {...info,siteTitle:c.info?.title||mainConfig.title,coverTitle:c.home_banner?.title||c.info?.title||mainConfig.title,categories:categoryList(list),list:list.sort((a,b)=>Number(b.draft)-Number(a.draft)||b.date.localeCompare(a.date))}
  }
  function mutate(obj,updates){
   const {raw,c,rev}=config();ok(rev===obj.rev,'主题配置已变化，请刷新核对');
@@ -326,10 +328,12 @@ function openSite(siteRoot,studioRoot){
     const f=within(base,...dest.slice(1).split('/'));if(fs.existsSync(f)){ok(version(f)===hash(blob),'素材发生冲突');continue}
     atomic(f,blob,'');added.push([f,hash(blob)])
    }
-   mutate(o,{'plugins.aplayer.audios':[...songs,item]});return item
+   const updates={'plugins.aplayer.audios':[...songs,item]};
+   if(!songs.length)updates['plugins.aplayer.enable']=true;
+   mutate(o,updates);return item
   }catch(e){for(const [f,h] of added)if(version(f)===h)fs.unlinkSync(f);throw e}
  }
- return {root,local,base,assets,state,directory,saveDirectory,article,addCategory,buildArticle,saveArticle,materialize,image,home,reorder,addSong,config}
+ return {root,local,base,assets,backups,mutate,state,directory,saveDirectory,article,addCategory,buildArticle,saveArticle,materialize,image,home,reorder,addSong,config}
 }
 module.exports={openSite,hash,mediaType,ok,within,read,version};
 

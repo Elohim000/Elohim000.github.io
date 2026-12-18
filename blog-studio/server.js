@@ -38,6 +38,10 @@ function local(req,res,origin){
 }
 async function start(opts={}){
  const site=opts.site||openSite(ROOT,p.join(__dirname,'local')),preview=previews(site,opts.dependencies||site.root),source=opts.source||providers();
+ const gallery=require('./gallery-store').openGallery(site);
+ const musicManager=require('./music-manage-store').openMusicManager(site);
+ const settings=require('./site-settings-store').openSiteSettings(site);
+ const navManager=require('./nav-manage-store').openNavManager(site);
  const token=crypto.randomBytes(30).toString('base64url');let origin='',po='';
  const web=http.createServer((req,res)=>{
   try{
@@ -57,7 +61,7 @@ async function start(opts={}){
    const path=new URL(req.url,origin).pathname;
    if(req.method==='GET'){
     if(path==='/')return respond(res,200,read(p.join(__dirname,'index.html')).replace('__STUDIO_KEY__',token),'text/html; charset=utf-8');
-    if(['/style.css','/app.js','/reader.css','/studio.svg','/studio.ico'].includes(path))return sendFile(req,res,p.join(__dirname,path.slice(1)));
+    if(['/style.css','/app.js','/reader.css','/studio.svg','/studio.ico','/gallery-ui.js','/gallery-ui.css','/site-settings.css','/nav-manage-ui.css','/music-manage-ui.js','/site-settings-ui.js','/nav-manage-ui.js'].includes(path))return sendFile(req,res,p.join(__dirname,path.slice(1)));
     if(path==='/fonts/elo-sea-cover-serif.woff2')return sendFile(req,res,within(site.base,'fonts','elo-sea-cover-serif.woff2'));
     if(path.startsWith('/img/')&&/\.(?:png|jpe?g|webp|gif)$/i.test(path)){
      const parts=decodeURIComponent(path).slice(1).split('/');
@@ -72,7 +76,11 @@ async function start(opts={}){
     const info=JSON.parse(decodeURIComponent(req.headers['x-image-info']||'%7B%7D'));
     return json(res,{path:site.image(await body(req,16*1024*1024),info)})
    }
-   if(path==='/api/import'||path==='/api/source-import'){
+   if(path==='/api/gallery-image'){
+     const info=JSON.parse(decodeURIComponent(req.headers['x-image-info']||'%7B%7D'));
+     return json(res,gallery.upload(await body(req,16*1024*1024),info.name));
+    }
+    if(path==='/api/import'||path==='/api/source-import'){
     const b=await body(req,92*1024*1024),n=b.readUInt32BE(0);ok(n>0&&n<2*1024*1024&&n+4<b.length,'音频格式异常');
     const info=JSON.parse(b.toString('utf8',4,n+4)), audio=b.subarray(n+4);
     if(path==='/api/source-import'){
@@ -86,6 +94,13 @@ async function start(opts={}){
    }
    const data=JSON.parse((await body(req,8*1024*1024)).toString()||'{}');
    switch(path){
+    case '/api/gallery-state':return json(res,gallery.read());
+    case '/api/gallery-save':return json(res,gallery.save(data));
+    case '/api/manage-song':musicManager.save(data);return json(res,site.state());
+    case '/api/site-settings':return json(res,settings.read());
+    case '/api/save-site-settings':return json(res,settings.save(data));
+    case '/api/nav-menu':return json(res,navManager.read());
+    case '/api/save-nav-menu':return json(res,navManager.save(data));
     case '/api/directory':return json(res,site.directory(data.kind));
     case '/api/save-directory':return json(res,site.saveDirectory(data));
     case '/api/state':return json(res,site.state());

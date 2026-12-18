@@ -25,35 +25,48 @@ async function run(fn,control){
 }
 const bind=(id,action)=>$(id).addEventListener('click',e=>run(action,e.currentTarget));
 const button=(label,fn)=>{const b=el('button',label);b.onclick=()=>run(fn,b);return b};
-let directory,linksDirty=false;
-function pending(){return linksDirty||dirty||homeDirty||changedOrder}
+let directory,linksDirty=false,featureDirty=false,featureBusy=0;
+const features={gallery:'studioGallery',settings:'studioSiteSettings',tools:'studioNavManager'};
+function markFeatureDirty(value){featureDirty=!!value;signal()}
+function refreshSiteLabels(){$('siteBrand').textContent=state.siteTitle||'Elohim 的小屋';$('sceneTitle').textContent=state.coverTitle||state.siteTitle||'Elohim 的小屋'}
+async function featureApi(name,data,info){
+ const writing=['image','gallery-image','gallery-save','manage-song','save-site-settings','save-nav-menu'].includes(name);
+ if(writing)featureBusy++;
+ try{
+  const result=await api(name,data,info);
+  if(name==='save-site-settings'||name==='save-nav-menu'){state=await api('state');refreshSiteLabels()}
+  return result;
+ }finally{if(writing)featureBusy--}
+}
+function pending(){return linksDirty||dirty||homeDirty||changedOrder||featureDirty}
 function signal(){window.chrome?.webview?.postMessage(pending()?'dirty':'clean')}
 function trackDirty(x){dirty=x;$('saved').textContent=x?'有未保存的修改':editing?.draft?'已存为草稿':editing?.id?'已保存到本地':'新文章';signal()}
 window.addEventListener('beforeunload',e=>{if(pending()&&!window.chrome?.webview){e.preventDefault();e.returnValue=''}});
 async function leave(){
- if(inSave)return false;if(!pending())return true;
+ if(inSave||featureBusy)return false;if(!pending())return true;
  const d=$('confirm');d.returnValue='';d.showModal();
  const reply=await new Promise(resolve=>d.addEventListener('close',()=>resolve(d.returnValue),{once:true}));
  if(reply!=='leave')return false;
- linksDirty=false;
+ linksDirty=false;featureDirty=false;
  if(homeDirty)fillHome();if(changedOrder)playlist();
  trackDirty(false);homeDirty=false;changedOrder=false;signal();return true
 }
 $('keep').onclick=()=>$('confirm').close('keep');$('leave').onclick=()=>$('confirm').close('leave');
 function setPage(page){
  active=page;
- $('directory').hidden=!['bookmarks','tools'].includes(page);
- for(const id of ['articles','workspace','music','home','review'])$(id).hidden=page!==id;
+ $('directory').hidden=page!=='bookmarks';
+ for(const id of ['articles','workspace','music','home','review',...Object.keys(features)])$(id).hidden=page!==id;
  for(const n of document.querySelectorAll('[data-page]'))n.classList.toggle('on',n.dataset.page===(page==='workspace'?'articles':page));
  notify('');window.scrollTo(0,0)
 }
 async function visit(page){
  if(!state||page===active||!(await leave()))return;
- if(['bookmarks','tools'].includes(page)){
-  directory=await api('directory',{kind:page});
-  renderDirectory(page)
+ if(page==='bookmarks'){
+   directory=await api('directory',{kind:page});renderDirectory(page)
+ }else if(features[page]){
+   await window[features[page]].mount({root:$(page),api:featureApi,dirty:markFeatureDirty,notify})
  }
- setPage(page);if(page==='review')await check();if(page==='articles')library()
+ setPage(page);if(page==='review')await check();if(page==='articles')library();if(page==='home')fillHome()
 }
 for(const tab of document.querySelectorAll('[data-page]'))tab.onclick=()=>run(()=>visit(tab.dataset.page));
 bind('back',()=>visit('articles'));bind('brand',()=>visit('articles'));
@@ -272,7 +285,8 @@ function playlist(reset=true){
   desc.append(el('strong',t.name),el('small',t.artist+(t.lrc?' · 歌词':'')+(t.instrumental?' · 纯音乐':'')));
   row.append(el('span',String(i+1).padStart(2,'0'),'num'),img,desc);
   for(const d of [-1,1]){const b=button(d===-1?'↑':'↓',()=>{[order[i],order[i+d]]=[order[i+d],order[i]];playlist(false)});b.replaceChildren(icon(d<0?'up':'down'));b.disabled=i+d<0||i+d>=order.length;b.setAttribute('aria-label',t.name+(d===-1?'上移':'下移'));row.append(b)}
-  $('songs').append(row)
+  window.studioMusic.manageRow({row,index:idx,position:i,track:t,rev:state.rev,api:featureApi,onSaved:next=>{state=next;playlist()},onMove:(from,to)=>{order.splice(to,0,order.splice(from,1)[0]);playlist(false)},notify,dirty:markFeatureDirty,canEdit:!changedOrder});
+   $('songs').append(row)
  })
 }
 $('saveOrder').onclick=()=>run(async()=>{state=await api('reorder',{rev:state.rev,order});playlist();notify('已更新歌单顺序。')});
@@ -371,7 +385,7 @@ async function check(){
 }
 bind('refresh',check);bind('checkBuild',build);
 async function build(){
- if(pending())throw Error('有尚未保存的修改。请先保存，或使用写作页的「预览」。');
+ if(featureBusy||pending())throw Error('有尚未保存的修改。请先保存，或使用写作页的「预览」。');
  notify('正在独立副本中运行 Hexo 和 Pandoc，可能需要几十秒…',false,true);
  const data=await api('build');notify('');
  const title=data.articleCount+' 篇文章 · '+data.songCount+' 首本地音乐 · '+data.files+' 个静态文件';
@@ -417,5 +431,5 @@ $('reader').onclose=()=>{
 };
 bind('articlePreview',readBuffer);
 $('close').onclick=()=>$('modal').close();$('modal').onclose=()=>$('frame').src='about:blank';
-run(async()=>{state=await api('state');library();fillHome();playlist();$('sea').src=state.light;document.documentElement.dataset.ready='true'});
+run(async()=>{state=await api('state');refreshSiteLabels();library();fillHome();playlist();$('sea').src=state.light;document.documentElement.dataset.ready='true'});
 
