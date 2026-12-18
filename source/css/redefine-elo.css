@@ -74,7 +74,33 @@ html .navbar-container>.navbar-drawer {
 }
 .home-banner-container .description>p {text-shadow:0 2px 7px #142e4d9c}
 
-.navbar-container .navbar-content .desktop .navbar-list {gap:clamp(14px,1.62vw,23px)}
+.navbar-container .navbar-content .desktop .navbar-list {gap:clamp(7px,1.25vw,20px)}
+.navbar-container .navbar-content .desktop .navbar-item>a i:not(.fa-chevron-down) {display:none}
+.navbar-container .navbar-content .desktop .navbar-item>a .fa-chevron-down {font-size:.65em;opacity:.82}
+html body header.navbar-container .navbar-content .right .desktop .navbar-list .navbar-item .sub-menu {
+  min-width:118px;
+  text-shadow:none;
+  border-radius:12px;
+  background:var(--elo-nav-surface);
+}
+html body header.navbar-container .navbar-content .right .desktop .navbar-list .navbar-item:is(:hover,:focus-within) .sub-menu {
+  max-height:min(65vh,500px);
+  overflow-y:auto;
+  padding:6px;
+  box-shadow:0 8px 24px #10263e24,inset 0 0 0 1px var(--elo-nav-divider);
+}
+html body header.navbar-container .navbar-content .right .desktop .navbar-list .navbar-item .sub-menu li a {
+  padding:8px 14px;
+  font-size:.94rem;
+  line-height:1.45;
+  text-align:center;
+  color:var(--default-text-color);
+}
+html body header.navbar-container .navbar-content .right .desktop .navbar-list .navbar-item .sub-menu li a:is(:hover,:focus-visible) {
+  color:var(--default-text-color);
+  background:var(--elo-nav-divider);
+}
+#elo-mobile-navbar ul li>:is(a,[navbar-data-toggle]) {font-size:1.1rem;font-weight:500;min-height:42px}
 .navbar-container .navbar-content .desktop .navbar-item>a {
   display:flex;
   align-items:center;
@@ -152,6 +178,7 @@ mjx-container[display="true"] {max-width:100%;overflow-x:auto;overflow-y:hidden}
 .home-banner-container [onclick="scrollToMain()"]:focus-visible,
 .home-banner-container .social-contacts a:focus-visible {outline:2px solid currentColor;outline-offset:3px}
 @media (prefers-reduced-motion:reduce) {
+  .home-article-list .home-article-item:hover {transform:none!important}
   .home-banner-container #subtitle,
   .home-banner-container .typed-cursor {display:none!important}
   .home-banner-container .elo-static-subtitle {

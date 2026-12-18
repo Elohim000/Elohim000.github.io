@@ -1,20 +1,24 @@
 // Only the nickname is required for guest comments.
 hexo.extend.filter.register('after_render:html', html =>
-  html.replace("requiredMeta: ['nick', 'mail']", "requiredMeta: ['nick']"))
+  html.replace('href="/css/style.css"', 'href="/css/style.css?v=20261218"')
+    .replace("requiredMeta: ['nick', 'mail']", "requiredMeta: ['nick']"))
 
 // Integration for pinned Redefine 2.9.0. Articles and the theme are kept intact.
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
-hexo.extend.filter.register('template_locals', locals => {
-  if (hexo.config.theme !== 'redefine') return locals
+// Stylus and the page templates must see the same configuration.
+hexo.extend.filter.register('before_generate', () => {
+  if (hexo.config.theme !== 'redefine') return
   const server = process.env.WALINE_SERVER_URL?.trim()
   if (server) {
     if (!/^https:\/\/[a-z0-9.-]+\/?$/i.test(server)) throw Error('WALINE_SERVER_URL must be an HTTPS origin')
-    const comment = locals.theme.comment
-    locals.theme = { ...locals.theme, comment: { ...comment, enable: true, config: {
-      ...comment.config, waline: { ...comment.config.waline, serverUrl: new URL(server).origin }
-    }}}
+    hexo.theme.config.comment.enable = true
+    hexo.theme.config.comment.config.waline.serverUrl = new URL(server).origin
   }
+})
+
+hexo.extend.filter.register('template_locals', locals => {
+  if (hexo.config.theme !== 'redefine') return locals
   if (locals.page.template === 'bookmarks') {
     for (const [i, group] of locals.theme.bookmarks.entries()) {
       const color = ['#276c8b','#735167','#376b60','#46568b','#99552f'][i % 5]
@@ -105,7 +109,7 @@ html.elo-theme-opening .elo-lyric-opening .elo-opening-line:last-child {
   100% {opacity:0}
 }
 ` : ''
-  const startupCode = "(() => {\n  const root = document.documentElement\n  const motion = matchMedia('(prefers-reduced-motion: reduce)')\n  const nav = performance.getEntriesByType('navigation')[0]?.type\n  let internal = false\n  try { internal = Boolean(document.referrer) && new URL(document.referrer).origin === location.origin } catch {}\n  if (motion.matches || document.hidden || location.hash || nav === 'back_forward' || (internal && nav !== 'reload')) return\n  root.classList.add('elo-theme-opening')\n  let deadline = 0\n  const guardWheel = event => {\n    if (root.classList.contains('elo-theme-opening') && event.cancelable && !event.ctrlKey && !event.metaKey) {\n      event.preventDefault()\n    }\n  }\n  window.addEventListener('wheel', guardWheel, {capture:true, passive:false})\n  const isCurtain = event => (event.animationName === 'elo-opening-out' || event.animationName === 'elo-opening-lyric-out') && event.target.classList.contains('elo-native-opening')\n  function finish() {\n    if (!root.classList.contains('elo-theme-opening')) return\n    root.classList.remove('elo-theme-opening')\n    window.removeEventListener('wheel', guardWheel, true)\n    clearTimeout(deadline)\n    document.dispatchEvent(new Event('elo:opening-finished'))\n  }\n  root.addEventListener('animationend', event => {\n    if (isCurtain(event)) finish()\n  })\n  // Intentional click, keyboard or touch still dismisses; wheel stays blocked until the curtain ends.\n  for (const trigger of ['pointerdown','keydown','touchstart']) {\n    window.addEventListener(trigger,finish,{once:true,passive:true,capture:true})\n  }\n  window.addEventListener('pageshow', event => { if (event.persisted) finish() })\n  window.addEventListener('pagehide',finish)\n  document.addEventListener('visibilitychange', () => { if (document.hidden) finish() })\n  motion.addEventListener('change', () => { if (motion.matches) finish() })\n  root.addEventListener('animationstart', event => {\n    if (isCurtain(event)) {\n      clearTimeout(deadline)\n      const duration = getComputedStyle(event.target).animationDuration\n      const ms = parseFloat(duration) * (duration.endsWith(\"ms\") ? 1 : 1000)\n      deadline = setTimeout(finish,(Number.isFinite(ms) ? ms : 3200) + 300)\n    }\n  })\n  // Loading CSS can delay the actual first frame. Until then this is only a safety cap.\n  deadline = setTimeout(finish,7500)\n})()\n"
+  const startupCode = "(function startOpening() {\n  const root = document.documentElement\n  const motion = matchMedia('(prefers-reduced-motion: reduce)')\n  const nav = performance.getEntriesByType('navigation')[0]?.type\n  let internal = false\n  try { internal = Boolean(document.referrer) && new URL(document.referrer).origin === location.origin } catch {}\n  if (motion.matches || location.hash || nav === 'back_forward' || (internal && nav !== 'reload')) return\n  if (document.hidden) {\n    document.addEventListener('visibilitychange', startOpening, {once:true})\n    return\n  }\n  root.classList.add('elo-theme-opening')\n  let deadline = 0\n  const guardWheel = event => {\n    if (root.classList.contains('elo-theme-opening') && event.cancelable && !event.ctrlKey && !event.metaKey) {\n      event.preventDefault()\n    }\n  }\n  window.addEventListener('wheel', guardWheel, {capture:true, passive:false})\n  const isCurtain = event => (event.animationName === 'elo-opening-out' || event.animationName === 'elo-opening-lyric-out') && event.target.classList.contains('elo-native-opening')\n  function finish() {\n    if (!root.classList.contains('elo-theme-opening')) return\n    root.classList.remove('elo-theme-opening')\n    window.removeEventListener('wheel', guardWheel, true)\n    clearTimeout(deadline)\n    document.dispatchEvent(new Event('elo:opening-finished'))\n  }\n  root.addEventListener('animationend', event => {\n    if (isCurtain(event)) finish()\n  })\n  // Intentional click, keyboard or touch still dismisses; wheel stays blocked until the curtain ends.\n  for (const trigger of ['pointerdown','keydown','touchstart']) {\n    window.addEventListener(trigger,finish,{once:true,passive:true,capture:true})\n  }\n  window.addEventListener('pageshow', event => { if (event.persisted) finish() })\n  window.addEventListener('pagehide',finish)\n  document.addEventListener('visibilitychange', () => { if (document.hidden) finish() })\n  motion.addEventListener('change', () => { if (motion.matches) finish() })\n  root.addEventListener('animationstart', event => {\n    if (isCurtain(event)) {\n      clearTimeout(deadline)\n      const duration = getComputedStyle(event.target).animationDuration\n      const ms = parseFloat(duration) * (duration.endsWith(\"ms\") ? 1 : 1000)\n      deadline = setTimeout(finish,(Number.isFinite(ms) ? ms : 3200) + 300)\n    }\n  })\n  // Loading CSS can delay the actual first frame. Until then this is only a safety cap.\n  deadline = setTimeout(finish,7500)\n})()\n"
   // Reuse the theme-generated preloader and its configured wordmark. Only its
   // inline animation driver is replaced, to keep first paint deterministic.
   const native = /<div class="preloader">(\s*<h2 class="ml13">[\s\S]*?<\/h2>)\s*<script>[\s\S]*?<\/script>\s*<\/div>/

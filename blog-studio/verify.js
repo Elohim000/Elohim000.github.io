@@ -126,8 +126,10 @@ async function main(){
   const html=await (await fetch(rendered.url)).text();
   assert(html.includes('busuanzi_value_page_pv')&&html.includes('busuanzi_value_site_uv')&&html.includes('busuanzi_value_site_pv'));
   assert.equal(html.includes('id="waline"'),!!process.env.WALINE_SERVER_URL);
+  const themeCss=await (await fetch(new URL('/css/style.css',rendered.home))).text();
+  assert.equal(themeCss.includes('.wl-panel'),html.includes('id="waline"'),'Waline form and CSS must be enabled together');
   const bookmarks=await (await fetch(new URL('/bookmarks/',rendered.home))).text();
-  assert(bookmarks.includes('妙妙小工具')&&bookmarks.includes('文章归档')&&!bookmarks.includes('id="waline"'));
+  assert(bookmarks.includes('妙妙小工具')&&['归档','分类','标签'].every(name=>bookmarks.includes(name)&&!bookmarks.includes('文章'+name))&&!bookmarks.includes('id="waline"'));
   assert(html.includes('正文预览测试'));assert(!read(p.join(siteRoot,'source/_posts/studio-math-test.md')).includes('正文预览测试'));
   assert(html.includes('<span class="math display"><mjx-container class="MathJax" jax="SVG" display="true"><svg'));
   assert(/<g\b[^>]*data-mml-node="msup"/.test(html));assert(!/<g\b[^>]*data-mml-node="merror"/.test(html));assert(html.includes(path)||html.includes(encodeURI(path)));

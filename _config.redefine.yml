@@ -17,6 +17,9 @@ global:
     opening_lines:
       - "总有些惊奇的际遇"
       - "比方说当我遇见你"
+  hover:
+    shadow: true
+    scale: true
   website_counter:
     enable: true
     site_uv: true
@@ -70,9 +73,9 @@ navbar:
     文章:
       icon: fa-solid fa-book-open
       submenus:
-        文章归档: /archives/
-        文章分类: /categories/
-        文章标签: /tags/
+        归档: /archives/
+        分类: /categories/
+        标签: /tags/
     妙妙小工具:
       icon: fa-solid fa-toolbox
       submenus:
@@ -93,6 +96,7 @@ home:
   sidebar:
     enable: true
     position: left
+    show_on_mobile: false
     first_item: info
     links:
       分类:
@@ -151,7 +155,7 @@ cdn:
 inject:
   enable: true
   head:
-    - '<link rel="stylesheet" href="/css/redefine-elo.css">'
+    - '<link rel="stylesheet" href="/css/redefine-elo.css?v=20261218">'
     - '<script defer src="/js/redefine-elo-nav.js"></script>'
     - '<script defer src="/js/redefine-elo-home.js"></script>'
     - '<link rel="stylesheet" href="/css/redefine-elo-toc.css">'
