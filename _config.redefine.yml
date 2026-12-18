@@ -18,7 +18,10 @@ global:
       - "总有些惊奇的际遇"
       - "比方说当我遇见你"
   website_counter:
-    enable: false
+    enable: true
+    site_uv: true
+    site_pv: true
+    post_pv: true
   open_graph:
     image: /img/wallpapers/cover-sea.jpg
     description: 课程笔记、技术折腾与日常
@@ -64,16 +67,23 @@ navbar:
     Home:
       path: /
       icon: fa-solid fa-house
-    归档:
-      path: /archives/
-      icon: fa-solid fa-box-archive
+    文章:
+      icon: fa-solid fa-book-open
+      submenus:
+        文章归档: /archives/
+        文章分类: /categories/
+        文章标签: /tags/
+    妙妙小工具:
+      icon: fa-solid fa-toolbox
+      submenus:
+        交大活点地图: /campus-map/
     相册:
       path: /gallery/
       icon: fa-regular fa-images
     书签:
       path: /bookmarks/
       icon: fa-solid fa-bookmark
-    关于:
+    关于我:
       path: /about/
       icon: fa-solid fa-user
   search:
@@ -94,7 +104,15 @@ home:
 page_templates:
   friends_column: 3
 comment:
-  enable: false
+  enable: false # Set WALINE_SERVER_URL at build time to activate comments.
+  system: waline
+  config:
+    waline:
+      serverUrl: ''
+      lang: zh-CN
+      meta: [nick, mail]
+      login: enable
+      emoji: ['https://unpkg.com/@waline/emojis@1.2.0/weibo']
 footer:
   # Earliest verifiable site record: initial commit 40e95af, not a confirmed deployment.
   start: '2026-05-16T23:41:15+08:00'

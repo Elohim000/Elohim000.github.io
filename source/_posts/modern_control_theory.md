@@ -1,6 +1,7 @@
 ---
 title: 现代控制理论复习思维导图
 date: 2026-06-01
+permalink: 2026/05/31/modern_control_theory/
 updated: 2026-06-01
 categories: 笔记
 tags:

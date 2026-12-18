@@ -76,7 +76,7 @@ function field(src,path,value,insert=false){
  a.splice(index,end-index,...(Array.isArray(value)?[key,...value.map(l=>' '.repeat(depth)+l)]:[key+' '+value]));
  return a.join(nl)
 }
-// Preserve unmodified YAML timestamps exactly. The published site is built on a UTC runner.
+// Preserve unmodified YAML timestamps exactly.
 function timestamp(x){
  const value=String(x||'').trim().replace('T',' ');
  const m=/^(\d{4})-(\d\d)-(\d\d)(?: (\d\d):(\d\d)(?::(\d\d))?)?$/.exec(value);
@@ -91,8 +91,8 @@ function oldRoute(h,id,config){
  if(h.permalink)return String(h.permalink).replace(/^\/+/,'');
  if(!h.date||h.slug||config.permalink!==':year/:month/:day/:title/'||config.timezone!=='Asia/Shanghai')return '';
  try{
-  const ms=Date.parse(timestamp(h.date).replace(' ','T')+'Z')-28800000;
-  return new Date(ms).toISOString().slice(0,10).replaceAll('-','/')+'/'+id+'/';
+  const day=timestamp(h.date).slice(0,10);
+  return day.replaceAll('-','/')+'/'+id+'/';
  }catch{return ''}
 }
 function safeMediaName(s){
@@ -241,6 +241,37 @@ function openSite(siteRoot,studioRoot){
   ok(Array.isArray(songs)&&Array.isArray(c.global.preloader.opening_lines),'未识别 Redefine 配置');
   return {raw,c,rev:hash(raw),opening:c.global.preloader.opening_lines,quotes:banner.subtitle.text,light:banner.image.light,dark:banner.image.dark,songs}
  }
+ const bookmarks=within(base,'_data','bookmarks.yml');
+ function directory(kind){
+  if(kind==='tools'){
+   const {c,rev}=config();
+   return {rev,rows:Object.entries(c.navbar.links.妙妙小工具.submenus).map(([name,link])=>({name,link}))}
+  }
+  ok(kind==='bookmarks','未知导航类型');
+  const raw=read(bookmarks);
+  return {rev:hash(raw),rows:load(raw).flatMap(g=>g.items.map(item=>({...item,category:g.category,icon:g.icon})))}
+ }
+ function saveDirectory(o){
+  const tools=o.kind==='tools',names=new Set(),groups=new Map();
+  ok(Array.isArray(o.rows)&&o.rows.length,'请至少保留一个条目');
+  const entries=o.rows.map(row=>{
+   const name=text(row.name,50),link=text(row.link,1000);
+   ok(name&&!names.has(name.toLowerCase())&&!Object.hasOwn(Object.prototype,name)&&!/^\d+$/.test(name),'名称为空、重复或不可用：'+name);
+   names.add(name.toLowerCase());
+   const address=(url,local)=>!/[\s"\\']/.test(url)&&((local&&/^\/(?!\/)/.test(url))||(/^https:\/\//i.test(url)&&URL.canParse(url)));
+   ok(address(link,tools),'请填写 HTTPS 地址，工具也可使用 / 开头的站内路径');
+   if(!tools){
+    const category=text(row.category,40),description=text(row.description||''),image=text(row.image||'',1000);
+    ok(category&&(!image||address(image,true)),'请填写分类并检查图标地址');
+    if(!groups.has(category))groups.set(category,{category,icon:/^fa-[a-z-]+$/.test(row.icon)?row.icon:'fa-bookmark',items:[]});
+    groups.get(category).items.push({name,link,description,image});
+   }
+   return [name,link]
+  });
+  if(tools)mutate(o,{'navbar.links.妙妙小工具.submenus':Object.fromEntries(entries)});
+  else atomic(bookmarks,yaml.dump([...groups.values()],{lineWidth:-1}),o.rev,backups);
+  return directory(o.kind)
+ }
  function state(){
   const {raw,c,...info}=config(),list=[];
   for(const draft of [true,false]){
@@ -298,7 +329,7 @@ function openSite(siteRoot,studioRoot){
    mutate(o,{'plugins.aplayer.audios':[...songs,item]});return item
   }catch(e){for(const [f,h] of added)if(version(f)===h)fs.unlinkSync(f);throw e}
  }
- return {root,local,base,assets,state,article,addCategory,buildArticle,saveArticle,materialize,image,home,reorder,addSong,config}
+ return {root,local,base,assets,state,directory,saveDirectory,article,addCategory,buildArticle,saveArticle,materialize,image,home,reorder,addSong,config}
 }
 module.exports={openSite,hash,mediaType,ok,within,read,version};
 

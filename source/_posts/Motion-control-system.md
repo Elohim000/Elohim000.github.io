@@ -1,6 +1,7 @@
 ---
 title: 运动控制系统复习思维导图
 date: 2026-05-18
+permalink: 2026/05/17/Motion-control-system/
 updated: 2026-05-18
 categories: 笔记
 tags:

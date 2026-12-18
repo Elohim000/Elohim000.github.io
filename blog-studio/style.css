@@ -52,3 +52,13 @@ dialog{margin:auto;border-radius:18px;color:inherit;padding:22px;border:none;box
 @media(max-width:700px){.tabs{gap:3px;justify-content:flex-start}.tabs button{padding:6px 10px}.filters{flex-wrap:wrap}.filters .searchBox{width:100%}.kind{max-width:85px}.readerBar{padding:11px 15px}.readerBar span{display:none}.readerBar>.bar{gap:7px}.readerBar h3{font-size:14px}#reader{height:96dvh;border-radius:13px}}
 
 #paper[aria-busy=true]{position:absolute;inset:64px 0 0;visibility:hidden;pointer-events:none;height:calc(100% - 64px)}
+
+#entries{background:#ffffffed;border-radius:18px;padding:0 20px}
+.entryRow{display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:16px 0}
+.entryRow+.entryRow{border-top:1px solid #dbe7eb}
+.entryRow label{flex:1 1 115px;color:#476677;font-size:12px}
+.entryRow label:nth-child(3),.entryRow label:nth-last-child(2){flex-grow:2}
+.entryRow input{display:block;margin-top:6px;width:100%;min-width:0}
+.entryRow button{padding:9px;color:#235c73;border-radius:8px;background:#edf6f8}
+.entryRow button:last-child{color:#984939;background:#fff3ee}
+.entryRow button:disabled{opacity:.4}

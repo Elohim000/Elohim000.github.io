@@ -86,6 +86,8 @@ async function start(opts={}){
    }
    const data=JSON.parse((await body(req,8*1024*1024)).toString()||'{}');
    switch(path){
+    case '/api/directory':return json(res,site.directory(data.kind));
+    case '/api/save-directory':return json(res,site.saveDirectory(data));
     case '/api/state':return json(res,site.state());
     case '/api/category':return json(res,site.addCategory(data.name));
     case '/api/markdown':return json(res,await renderMarkdown(data));

@@ -1,6 +1,6 @@
 ---
-title: 书签与工具
+title: 书签
 template: bookmarks
-description: 常用校园工具和本站采用的建站资料。
+description: 校园、科研、人工智能、编程和日常工具导航。
 comments: false
 ---

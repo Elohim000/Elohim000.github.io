@@ -97,12 +97,12 @@ mathjax:
   enable: true
   every_page: false
 
-# Keep local search and feeds lightweight for long, formula-heavy posts.
+# Index article text for local search and keep Atom summaries short.
 search:
   path: search.xml
   template: site-layout/search.xml
   field: post
-  content: false
+  content: true
 
 feed:
   enable: true

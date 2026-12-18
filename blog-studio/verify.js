@@ -48,6 +48,19 @@ async function main(){
   });
   s=await start({site,source:provider,port:0,dependencies:ROOT});
   const api=await connect(s);let state=await api('state');
+  for(const kind of ['tools','bookmarks']){
+   const original=await api('directory',{kind});
+   const sample={category:'参考',name:'测试链接',description:'测试',link:kind==='tools'?'/gallery/':'https://example.org/'};
+   const update={kind,...original,rows:[sample,...original.rows]};
+   const added=await api('save-directory',update);
+   assert.equal(added.rows[0].name,sample.name);
+   await api('save-directory',update,true);
+   await api('save-directory',{kind,rev:added.rev,rows:[{...sample,link:'javascript:alert(1)'}]},true);
+   const restored=await api('save-directory',{kind,rev:added.rev,rows:original.rows});
+   assert.deepEqual(restored.rows,original.rows)
+  }
+  state=await api('state');
+  log('directory editing, ordering, stale writes, unsafe links and restoration');
   const article=await api('article',{id:'Motion-control-system'}),raw=read(p.join(siteRoot,'source/_posts/Motion-control-system.md'));
   assert.equal(article.date,'2026-05-18');
   assert.match(await api('article',{id:'../../_config'},true),/文件名/);
@@ -79,7 +92,7 @@ async function main(){
   const post={id:'studio-math-test',category:'随笔',sourceRev:'',rev:'',title:'图文与公式',description:'仅测试',tags:'测试，公式',body:'\n## 标题\n\n$$\na^2+b^2=c^2\n$$\n\n![]('+path+')\n',math:true,cover:path,asDraft:true};
   const fresh=await api('save',post);
   assert(fresh.draft);assert.equal(fresh.description,post.description);
-  const accepted=await api('save',{...fresh,asDraft:false});
+  const accepted=await api('save',{...fresh,date:'2026-05-01 00:01',asDraft:false});
   assert(fs.existsSync(p.join(siteRoot,'source',path)));assert.equal(accepted.title,post.title);
   log('new Chinese article with automatic timestamps and image transfer');
   let old=state.rev;
@@ -101,11 +114,20 @@ async function main(){
   const search=await api('search',{title:'sample',provider:'audius'});assert.equal(search.hits.length,1);assert.equal(search.hits[0].id,'abc99');
   assert.match(await api('download',{id:'xyz88',rev:state.rev},true),/无条件/);
   assert.match(await api('download',{id:'../../secrets',rev:state.rev},true),/无效/);
-  const got=await api('download',{id:search.hits[0].id,rev:state.rev});assert.equal(got.bytes,mock.length);assert.equal(got.duration,223);
+  const got=await api('download',{id:search.hits[0].id,rev:state.rev});assert.equal(got.bytes,mock.length);assert.equal(got.duration,require('./duration').mp3(mock).duration);
   log('MOCK provider only: metadata, gated filter, ID guard, file download + MP3 duration + append');
   const rendered=await api('build',{article:{...accepted,body:accepted.body+'\n正文预览测试\n'}});
   assert.equal(rendered.checks.length,0,JSON.stringify(rendered.checks));assert.equal(rendered.motion,'2026/05/17/Motion-control-system/');assert.equal(rendered.songCount,5);
+  assert.equal(new URL(rendered.url).pathname,'/2026/05/01/studio-math-test/');
+  const index=await (await fetch(new URL('/search.xml',rendered.home))).text();
+  assert(index.includes('正文预览测试'));
+  assert(index.includes('<url>/2026/05/17/Motion-control-system/</url>'));
+  assert(!index.includes('<url>//'));
   const html=await (await fetch(rendered.url)).text();
+  assert(html.includes('busuanzi_value_page_pv')&&html.includes('busuanzi_value_site_uv')&&html.includes('busuanzi_value_site_pv'));
+  assert.equal(html.includes('id="waline"'),!!process.env.WALINE_SERVER_URL);
+  const bookmarks=await (await fetch(new URL('/bookmarks/',rendered.home))).text();
+  assert(bookmarks.includes('妙妙小工具')&&bookmarks.includes('文章归档')&&!bookmarks.includes('id="waline"'));
   assert(html.includes('正文预览测试'));assert(!read(p.join(siteRoot,'source/_posts/studio-math-test.md')).includes('正文预览测试'));
   assert(html.includes('<span class="math display"><mjx-container class="MathJax" jax="SVG" display="true"><svg'));
   assert(/<g\b[^>]*data-mml-node="msup"/.test(html));assert(!/<g\b[^>]*data-mml-node="merror"/.test(html));assert(html.includes(path)||html.includes(encodeURI(path)));

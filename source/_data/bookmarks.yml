@@ -1,20 +1,71 @@
-# Redefine 2.9.0 native Bookmarks: groups and verified destinations only.
-- category: 校园
-  icon: fa-location-dot
+- category: 校园生活
+  icon: fa-graduation-cap
   items:
-    - name: 交大活点地图
-      link: /campus-map/
-      description: 查找兴庆校区地点和设施。
-      image: /img/favicon.png
-
-- category: 建站
+    - name: 西安交通大学
+      link: https://www.xjtu.edu.cn
+      description: 学校新闻与通知
+      image: ""
+    - name: 交大图书馆
+      link: https://www.lib.xjtu.edu.cn
+      description: 馆藏与电子资源
+      image: ""
+    - name: 交大邮箱
+      link: https://mail.xjtu.edu.cn
+      description: 校园邮件
+      image: ""
+- category: 学术研究
   icon: fa-book-open
   items:
-    - name: Hexo 官方文档
+    - name: arXiv
+      link: https://arxiv.org
+      description: 预印本检索
+      image: ""
+    - name: Overleaf
+      link: https://www.overleaf.com
+      description: 在线协作编写 LaTeX
+      image: ""
+- category: 人工智能
+  icon: fa-robot
+  items:
+    - name: ChatGPT
+      link: https://chatgpt.com
+      description: 对话与资料分析
+      image: ""
+    - name: Gemini
+      link: https://gemini.google.com
+      description: 多模态助手
+      image: ""
+- category: 编程开发
+  icon: fa-code
+  items:
+    - name: GitHub
+      link: https://github.com
+      description: 代码托管与协作
+      image: ""
+    - name: MDN
+      link: https://developer.mozilla.org/zh-CN/
+      description: Web 开发参考
+      image: ""
+    - name: Hexo
       link: https://hexo.io/zh-cn/docs/
-      description: Hexo 安装、写作与部署指南。
-      image: /images/bookmark-placeholder.svg
-    - name: Redefine 主题文档
+      description: 博客生成与部署
+      image: ""
+    - name: Redefine
       link: https://redefine-docs.ohevan.com/zh/docs
-      description: 主题配置、页面模板与写作组件。
-      image: /images/redefine-logo.svg
+      description: 主题配置与写作组件
+      image: ""
+- category: 实用工具
+  icon: fa-compass
+  items:
+    - name: Desmos
+      link: https://www.desmos.com/calculator
+      description: 函数绘图
+      image: ""
+    - name: GeoGebra
+      link: https://www.geogebra.org
+      description: 几何与数学可视化
+      image: ""
+    - name: Excalidraw
+      link: https://excalidraw.com
+      description: 手绘风格白板
+      image: ""

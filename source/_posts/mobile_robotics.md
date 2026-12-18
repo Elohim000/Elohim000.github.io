@@ -1,6 +1,7 @@
 ---
 title: 移动机器人复习思维导图
 date: 2026-05-18
+permalink: 2026/05/17/mobile_robotics/
 updated: 2026-05-19
 categories: 笔记
 tags:

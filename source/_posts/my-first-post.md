@@ -1,6 +1,7 @@
 ---
 title: 欢迎来到我的个人网站
 date: 2026-05-16
+permalink: 2026/05/15/my-first-post/
 updated: 2026-05-16
 categories: 随笔
 tags:

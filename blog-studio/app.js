@@ -25,7 +25,8 @@ async function run(fn,control){
 }
 const bind=(id,action)=>$(id).addEventListener('click',e=>run(action,e.currentTarget));
 const button=(label,fn)=>{const b=el('button',label);b.onclick=()=>run(fn,b);return b};
-function pending(){return dirty||homeDirty||changedOrder}
+let directory,linksDirty=false;
+function pending(){return linksDirty||dirty||homeDirty||changedOrder}
 function signal(){window.chrome?.webview?.postMessage(pending()?'dirty':'clean')}
 function trackDirty(x){dirty=x;$('saved').textContent=x?'有未保存的修改':editing?.draft?'已存为草稿':editing?.id?'已保存到本地':'新文章';signal()}
 window.addEventListener('beforeunload',e=>{if(pending()&&!window.chrome?.webview){e.preventDefault();e.returnValue=''}});
@@ -34,22 +35,69 @@ async function leave(){
  const d=$('confirm');d.returnValue='';d.showModal();
  const reply=await new Promise(resolve=>d.addEventListener('close',()=>resolve(d.returnValue),{once:true}));
  if(reply!=='leave')return false;
+ linksDirty=false;
  if(homeDirty)fillHome();if(changedOrder)playlist();
  trackDirty(false);homeDirty=false;changedOrder=false;signal();return true
 }
 $('keep').onclick=()=>$('confirm').close('keep');$('leave').onclick=()=>$('confirm').close('leave');
 function setPage(page){
  active=page;
+ $('directory').hidden=!['bookmarks','tools'].includes(page);
  for(const id of ['articles','workspace','music','home','review'])$(id).hidden=page!==id;
  for(const n of document.querySelectorAll('[data-page]'))n.classList.toggle('on',n.dataset.page===(page==='workspace'?'articles':page));
  notify('');window.scrollTo(0,0)
 }
 async function visit(page){
  if(!state||page===active||!(await leave()))return;
+ if(['bookmarks','tools'].includes(page)){
+  directory=await api('directory',{kind:page});
+  renderDirectory(page)
+ }
  setPage(page);if(page==='review')await check();if(page==='articles')library()
 }
 for(const tab of document.querySelectorAll('[data-page]'))tab.onclick=()=>run(()=>visit(tab.dataset.page));
 bind('back',()=>visit('articles'));bind('brand',()=>visit('articles'));
+function markLinks(){linksDirty=true;signal();$('saveDirectory').disabled=false}
+function renderDirectory(kind){
+ const tools=kind==='tools',rows=directory.rows;
+ $('directoryTitle').textContent=tools?'妙妙小工具':'我的书签';
+ $('directoryHint').textContent=tools?'按显示顺序编辑下拉菜单，站内地址以 / 开头。':'输入新分类名即可分组，同类按首次出现的顺序合并。图标留空时显示首字。';
+ $('saveDirectory').disabled=!linksDirty;
+ const list=$('entries');list.replaceChildren();
+ const fields=tools?{name:'工具名称',link:'跳转地址'}:{category:'分类',name:'书签名称',link:'HTTPS 地址',description:'简介',image:'图标地址（可选）'};
+ rows.forEach((row,i)=>{
+  const line=el('div',null,'entryRow'),controls=el('div',null,'bar');
+  for(const [key,label] of Object.entries(fields)){
+   const field=el('label',label),input=el('input');input.value=row[key]||'';
+   input.oninput=()=>{row[key]=input.value;markLinks()};
+   field.append(input);line.append(field)
+  }
+  for(const delta of [-1,1]){
+   const move=button(delta<0?'↑':'↓',()=>{
+    rows.splice(i+delta,0,...rows.splice(i,1));markLinks();renderDirectory(kind);
+    list.children[i+delta].scrollIntoView({block:'nearest'})
+   });
+   move.disabled=!rows[i+delta];move.title=delta<0?'上移':'下移';controls.append(move)
+  }
+  const remove=button('删除',()=>{
+   if(row.name&&!confirm('移除「'+row.name+'」？保存修改后生效。'))return;
+   rows.splice(i,1);markLinks();renderDirectory(kind)
+  });
+  remove.disabled=rows.length===1;controls.append(remove);line.append(controls);list.append(line)
+ })
+}
+bind('addEntry',()=>{
+ directory.rows.push({});markLinks();renderDirectory(active);$('entries').lastElementChild.querySelector('input').focus()
+});
+$('saveDirectory').onclick=()=>run(async()=>{
+ const kind=active;
+ $('directory').inert=true;inSave=true;
+ try{
+  directory=await api('save-directory',{kind,...directory});
+  if(kind==='tools')state.rev=directory.rev;
+  linksDirty=false;signal();renderDirectory(kind);notify('已保存到本地，可通过整站预览查看。')
+ }finally{inSave=false;$('directory').inert=false}
+});
 function categories(){
  return state.categories||[...new Set(['笔记','随笔',...state.list.filter(x=>!x.error).map(x=>x.category)])]
 }

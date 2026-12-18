@@ -4,8 +4,8 @@
 {% if p.indexing == undefined or p.indexing %}
 <entry>
 <title>{{ p.title | escape }}</title>
-<url>{{ (url + p.path) | uriencode | escape }}</url>
-<content>{% for c in p.categories.toArray() %}{{ c.name | escape }} {% endfor %}{% for t in p.tags.toArray() %}{{ t.name | escape }} {% endfor %}</content>
+<url>{{ (url + p.path) | replace('//', '/') | uriencode | escape }}</url>
+<content>{% for c in p.categories.toArray() %}{{ c.name | escape }} {% endfor %}{% for t in p.tags.toArray() %}{{ t.name | escape }} {% endfor %}{% if content %}{{ p.content | striptags | noControlChars | escape }}{% endif %}</content>
 </entry>
 {% endif %}
 {% endfor %}

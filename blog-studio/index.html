@@ -12,7 +12,7 @@
 <body>
 <header class="mast"><div class="wrap bar">
  <button id="brand" aria-label="回到文章库"><img class="sail" alt="" src="/studio.svg"><span>Elohim 的小屋</span></button>
- <nav aria-label="管理区"><button class="on" data-page="articles"><i data-ico="book"></i>文章</button><button data-page="home"><i data-ico="home"></i>首页</button><button data-page="music"><i data-ico="music"></i>音乐</button><button data-page="review"><i data-ico="check"></i>发布检查</button></nav>
+ <nav aria-label="管理区"><button class="on" data-page="articles"><i data-ico="book"></i>文章</button><button data-page="home"><i data-ico="home"></i>首页</button><button data-page="music"><i data-ico="music"></i>音乐</button><button data-page="bookmarks">书签</button><button data-page="tools">工具导航</button><button data-page="review"><i data-ico="check"></i>发布检查</button></nav>
  <div class="bar tools"><span class="local" title="本机运行，不会自动提交或发布"><em></em>本地</span><button class="btn" id="live"><i data-ico="monitor"></i>整站预览</button></div>
 </div></header>
 <main class="wrap">
@@ -72,6 +72,12 @@
    </div>
    <div class="surface stack homeText"><h3>首页文案</h3><label>开场文字<textarea id="opening" rows="3" placeholder="两行交错显示"></textarea></label><p class="caption">两行交错显示，保留原来的动画节奏。</p><label>打字机文字<textarea id="quotes" rows="6" placeholder="每行一句"></textarea></label><p class="caption">每行一句，按顺序循环。左侧展示第一句。</p></div>
   </div>
+ </section>
+ <section id="directory" hidden>
+  <div class="bar viewHeader"><div><h2 id="directoryTitle"></h2><p id="directoryHint"></p></div>
+   <div class="bar"><button class="btn" id="addEntry">＋ 添加条目</button><button class="btn primary" id="saveDirectory">保存修改</button></div>
+  </div>
+  <div id="entries"></div>
  </section>
  <section id="music" hidden>
   <div class="bar viewHeader"><div><h2>音乐与歌单</h2><p id="songCount"></p></div><div class="bar"><button class="btn" id="findMusic"><i data-ico="search"></i>搜索音乐</button><button id="importMusic" class="btn primary"><i data-ico="plus"></i>添加音乐</button></div></div>

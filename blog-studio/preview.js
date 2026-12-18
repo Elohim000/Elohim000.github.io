@@ -39,7 +39,7 @@ function previews(site,dependencies=site.root){
    let id='';
    if(post){const x=site.buildArticle(post);id=x.id;site.materialize(x.s,p.join(tmp,'source'));fs.writeFileSync(within(tmp,'source','_posts',id+'.md'),x.s)}
    try{
-    const log=await run(process.execPath,[__filename,'--generate',dependencies],{cwd:tmp,timeout:120000,windowsHide:true,maxBuffer:4000000,env:{...process.env,NODE_PATH:p.join(dependencies,'node_modules'),TZ:'UTC'}});
+    const log=await run(process.execPath,[__filename,'--generate',dependencies],{cwd:tmp,timeout:120000,windowsHide:true,maxBuffer:4000000,env:{...process.env,NODE_PATH:p.join(dependencies,'node_modules'),TZ:'Asia/Shanghai'}});
     if(/Plugin load failed|ERROR|FATAL/.test(log.stderr))throw Error(log.stderr.slice(-1300));
    }catch(e){throw Error('Hexo 构建出错：'+(e.stderr||e.message||'').slice(-1400))}
    const routes=JSON.parse(read(p.join(tmp,'routes.json'))),web=p.join(tmp,'public');

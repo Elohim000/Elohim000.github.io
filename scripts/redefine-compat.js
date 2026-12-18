@@ -1,8 +1,31 @@
+// Only the nickname is required for guest comments.
+hexo.extend.filter.register('after_render:html', html =>
+  html.replace("requiredMeta: ['nick', 'mail']", "requiredMeta: ['nick']"))
+
 // Integration for pinned Redefine 2.9.0. Articles and the theme are kept intact.
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
 hexo.extend.filter.register('template_locals', locals => {
   if (hexo.config.theme !== 'redefine') return locals
+  const server = process.env.WALINE_SERVER_URL?.trim()
+  if (server) {
+    if (!/^https:\/\/[a-z0-9.-]+\/?$/i.test(server)) throw Error('WALINE_SERVER_URL must be an HTTPS origin')
+    const comment = locals.theme.comment
+    locals.theme = { ...locals.theme, comment: { ...comment, enable: true, config: {
+      ...comment.config, waline: { ...comment.config.waline, serverUrl: new URL(server).origin }
+    }}}
+  }
+  if (locals.page.template === 'bookmarks') {
+    for (const [i, group] of locals.theme.bookmarks.entries()) {
+      const color = ['#276c8b','#735167','#376b60','#46568b','#99552f'][i % 5]
+      for (const item of group.items) {
+        if (item.image) continue
+        const mark = escape(Array.from(item.name)[0].toUpperCase())
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" fill="'+color+'"/><text x="24" y="33" text-anchor="middle" font-family="sans-serif" font-size="25" fill="white">'+mark+'</text></svg>'
+        item.image = 'data:image/svg+xml,' + encodeURIComponent(svg)
+      }
+    }
+  }
   // The real Redefine preloader belongs only to the first landing page.
   const homeEntry = /^(?:\/|index\.html)?$/.test(String(locals.path || ''))
   if (locals.theme.global?.preloader?.enable && !homeEntry) {
@@ -162,11 +185,12 @@ hexo.extend.filter.register('after_render:html', html => {
 // direct downloads must remain normal links, not AJAX page transitions.
 hexo.extend.filter.register('after_render:html', html => {
   if (hexo.config.theme !== 'redefine' || !html.includes('id="swup"')) return html
+  const tools = Object.values(hexo.theme.config.navbar.links.妙妙小工具?.submenus || {})
   return html.replace(/<a\b[^>]*>/gi, link => {
     const url = link.match(/\shref=(["'])([^"']+)\1/i)?.[2]
     if (!url || !/^\/(?!\/)/.test(url) || /\sdata-no-swup(?=\s|=|>)/i.test(link)) return link
     const path = url.split(/[?#]/)[0]
-    return /^(?:\/campus-map(?:\/|$)|\/files\/)|\.(?:pdf|zip)$/i.test(path)
+    return tools.includes(url) || /^(?:\/campus-map(?:\/|$)|\/files\/)|\.(?:pdf|zip)$/i.test(path)
       ? link.replace(/^<a\b/i, '<a data-no-swup')
       : link
   })
