@@ -30,13 +30,6 @@ hexo.extend.filter.register('template_locals', locals => {
       }
     }
   }
-  // The real Redefine preloader belongs only to the first landing page.
-  const homeEntry = /^(?:\/|index\.html)?$/.test(String(locals.path || ''))
-  if (locals.theme.global?.preloader?.enable && !homeEntry) {
-    locals.theme = { ...locals.theme, global: { ...locals.theme.global,
-      preloader: { ...locals.theme.global.preloader, enable: false }
-    }}
-  }
   // Redefine checks cover before banner in the article (unlike the cards).
   if (locals.page.layout === 'post' && locals.page.top_img) {
     locals.page.thumbnail ??= locals.page.cover
@@ -47,13 +40,7 @@ hexo.extend.filter.register('template_locals', locals => {
 })
 
 hexo.extend.filter.register('after_render:html', html => {
-  if (hexo.config.theme !== 'redefine' || !html.includes('class="home-banner-container ')) return html
-  const home = hexo.theme.config.home_banner
-  const subtitle = home.subtitle || {}
-  const quotes = (Array.isArray(subtitle.text) ? subtitle.text : [subtitle.text]).filter(value => typeof value === 'string' && value)
-  if (!quotes.length) return html
-  const firstQuote = escape(quotes[0])
-  const wordmark = escape(home.title || hexo.config.title)
+  if (hexo.config.theme !== 'redefine') return html
   const startupCss = "/* Skin the real Redefine preloader. Only that existing element animates. */\nhtml.elo-theme-opening {\n  --elo-opening-paper:#f5f2eb;\n  --elo-opening-ink:#23333a;\n  background:var(--elo-opening-paper);\n}\nhtml.dark.elo-theme-opening {\n  --elo-opening-paper:#191a1d;\n  --elo-opening-ink:#eeeae4;\n}\n.preloader.elo-native-opening {display:none!important}\nhtml.elo-theme-opening .preloader.elo-native-opening {\n  display:flex!important;\n  pointer-events:none;\n  width:100%;\n  height:100%;\n  margin:0;\n  box-sizing:border-box;\n  background:var(--elo-opening-paper)!important;\n  transition:none;\n  animation:var(--elo-opening-curtain,elo-opening-out) var(--elo-opening-duration,2.24s) cubic-bezier(.4,0,.3,1) both;\n}\n.elo-native-opening .ml13 {\n  font-family:\"Elo Sea Cover Serif\",\"Noto Serif SC\",\"Songti SC\",SimSun,Georgia,serif;\n  font-size:clamp(2.05rem,7vw,3.8rem)!important;\n  font-weight:580;\n  letter-spacing:.04em;\n  line-height:1.20;\n  white-space:nowrap;\n  color:var(--elo-opening-ink);\n}\nhtml.elo-theme-opening .elo-native-opening .ml13 {\n  animation:elo-opening-word 2.24s cubic-bezier(.35,.04,.27,1) both;\n}\n@keyframes elo-opening-word {\n  0%,7% {clip-path:inset(0 100% 0 0);opacity:0}\n  13% {opacity:1}\n  46%,73% {clip-path:inset(0 0 0 0);opacity:1}\n  81%,100% {clip-path:inset(0 0 0 0);opacity:0}\n}\n@keyframes elo-opening-out {\n  0%,82% {opacity:1}\n  100% {opacity:0}\n}\n.elo-home .right-side-tools-container.hide {visibility:hidden;opacity:0;pointer-events:none}\n@media(prefers-reduced-motion:reduce){\n  html.elo-theme-opening .preloader.elo-native-opening {display:none!important}\n}\n"
   // The optional two-line opening is explicitly configured for this release.
   // An unconfigured build uses Redefine's configured wordmark.
@@ -109,7 +96,7 @@ html.elo-theme-opening .elo-lyric-opening .elo-opening-line:last-child {
   100% {opacity:0}
 }
 ` : ''
-  const startupCode = "(function startOpening() {\n  const root = document.documentElement\n  const motion = matchMedia('(prefers-reduced-motion: reduce)')\n  const nav = performance.getEntriesByType('navigation')[0]?.type\n  let internal = false\n  try { internal = Boolean(document.referrer) && new URL(document.referrer).origin === location.origin } catch {}\n  if (motion.matches || location.hash || nav === 'back_forward' || (internal && nav !== 'reload')) return\n  if (document.hidden) {\n    document.addEventListener('visibilitychange', startOpening, {once:true})\n    return\n  }\n  root.classList.add('elo-theme-opening')\n  let deadline = 0\n  const guardWheel = event => {\n    if (root.classList.contains('elo-theme-opening') && event.cancelable && !event.ctrlKey && !event.metaKey) {\n      event.preventDefault()\n    }\n  }\n  window.addEventListener('wheel', guardWheel, {capture:true, passive:false})\n  const isCurtain = event => (event.animationName === 'elo-opening-out' || event.animationName === 'elo-opening-lyric-out') && event.target.classList.contains('elo-native-opening')\n  function finish() {\n    if (!root.classList.contains('elo-theme-opening')) return\n    root.classList.remove('elo-theme-opening')\n    window.removeEventListener('wheel', guardWheel, true)\n    clearTimeout(deadline)\n    document.dispatchEvent(new Event('elo:opening-finished'))\n  }\n  root.addEventListener('animationend', event => {\n    if (isCurtain(event)) finish()\n  })\n  // Intentional click, keyboard or touch still dismisses; wheel stays blocked until the curtain ends.\n  for (const trigger of ['pointerdown','keydown','touchstart']) {\n    window.addEventListener(trigger,finish,{once:true,passive:true,capture:true})\n  }\n  window.addEventListener('pageshow', event => { if (event.persisted) finish() })\n  window.addEventListener('pagehide',finish)\n  document.addEventListener('visibilitychange', () => { if (document.hidden) finish() })\n  motion.addEventListener('change', () => { if (motion.matches) finish() })\n  root.addEventListener('animationstart', event => {\n    if (isCurtain(event)) {\n      clearTimeout(deadline)\n      const duration = getComputedStyle(event.target).animationDuration\n      const ms = parseFloat(duration) * (duration.endsWith(\"ms\") ? 1 : 1000)\n      deadline = setTimeout(finish,(Number.isFinite(ms) ? ms : 3200) + 300)\n    }\n  })\n  // Loading CSS can delay the actual first frame. Until then this is only a safety cap.\n  deadline = setTimeout(finish,7500)\n})()\n"
+  const startupCode = "(function startOpening() {\n  const root = document.documentElement\n  const motion = matchMedia('(prefers-reduced-motion: reduce)')\n  if (motion.matches) return\n  root.classList.add('elo-theme-opening')\n  let deadline = 0\n  const guardWheel = event => {\n    if (root.classList.contains('elo-theme-opening') && event.cancelable && !event.ctrlKey && !event.metaKey) {\n      event.preventDefault()\n    }\n  }\n  window.addEventListener('wheel', guardWheel, {capture:true, passive:false})\n  const isCurtain = event => (event.animationName === 'elo-opening-out' || event.animationName === 'elo-opening-lyric-out') && event.target.classList.contains('elo-native-opening')\n  function finish() {\n    if (!root.classList.contains('elo-theme-opening')) return\n    root.classList.remove('elo-theme-opening')\n    window.removeEventListener('wheel', guardWheel, true)\n    clearTimeout(deadline)\n    document.dispatchEvent(new Event('elo:opening-finished'))\n  }\n  root.addEventListener('animationend', event => {\n    if (isCurtain(event)) finish()\n  })\n  // Intentional click, keyboard or touch still dismisses; wheel stays blocked until the curtain ends.\n  for (const trigger of ['pointerdown','keydown','touchstart']) {\n    window.addEventListener(trigger,finish,{once:true,passive:true,capture:true})\n  }\n  window.addEventListener('pageshow', event => { if (event.persisted) finish() })\n  window.addEventListener('pagehide',finish)\n  motion.addEventListener('change', () => { if (motion.matches) finish() })\n  root.addEventListener('animationstart', event => {\n    if (isCurtain(event)) {\n      clearTimeout(deadline)\n      const duration = getComputedStyle(event.target).animationDuration\n      const ms = parseFloat(duration) * (duration.endsWith(\"ms\") ? 1 : 1000)\n      deadline = setTimeout(finish,(Number.isFinite(ms) ? ms : 3200) + 300)\n    }\n  })\n  // Loading CSS can delay the actual first frame. Until then this is only a safety cap.\n  deadline = setTimeout(finish,7500)\n})()\n"
   // Reuse the theme-generated preloader and its configured wordmark. Only its
   // inline animation driver is replaced, to keep first paint deterministic.
   const native = /<div class="preloader">(\s*<h2 class="ml13">[\s\S]*?<\/h2>)\s*<script>[\s\S]*?<\/script>\s*<\/div>/
@@ -117,7 +104,10 @@ html.elo-theme-opening .elo-lyric-opening .elo-opening-line:last-child {
   // Run after the native synchronous storage/OS color resolver, not before it.
   // The theme's html.light/dark class is the only source of truth for our colors.
   const modeBootstrap = /(<script>\s*\(function\(\)\s*\{\s*const THEME_KEY = "REDEFINE-THEME-STATUS";[\s\S]*?<\/script>)/
-  const startOpening = hasNative ? '<script>' + startupCode + '</script>' : ''
+  // Follow the native preloader's scope: any full Redefine page that renders it.
+  // The head and the preloader sit outside Swup's content, so soft navigation does not start it again.
+  if (!hasNative || !modeBootstrap.test(html)) return html
+  const startOpening = '<script>' + startupCode + '</script>'
   return html
     .replace(native, (_, wordmark) => {
       const content = poem ? '<h2 class="ml13 elo-opening-lines">' +
@@ -126,6 +116,18 @@ html.elo-theme-opening .elo-lyric-opening .elo-opening-line:last-child {
     })
     .replace('<head>', '<head><style>' + startupCss + openingLinesCss + '</style>')
     .replace(modeBootstrap, (_, resolveTheme) => resolveTheme + startOpening)
+    .replace('</head>', '<link rel="preload" href="/fonts/elo-sea-cover-serif.woff2" as="font" type="font/woff2" crossorigin></head>')
+})
+
+hexo.extend.filter.register('after_render:html', html => {
+  if (hexo.config.theme !== 'redefine' || !html.includes('class="home-banner-container ')) return html
+  const home = hexo.theme.config.home_banner
+  const subtitle = home.subtitle || {}
+  const quotes = (Array.isArray(subtitle.text) ? subtitle.text : [subtitle.text]).filter(value => typeof value === 'string' && value)
+  if (!quotes.length) return html
+  const firstQuote = escape(quotes[0])
+  const wordmark = escape(home.title || hexo.config.title)
+  return html
     .replace('<div class="right-side-tools-container">','<div class="right-side-tools-container hide">')
     .replace('<main class="page-container" id="swup">','<main class="page-container elo-home" id="swup">')
     .replace('class="home-banner-container ', 'class="home-banner-container elo-hero ')
@@ -139,7 +141,6 @@ html.elo-theme-opening .elo-lyric-opening .elo-opening-line:last-child {
       (_, item, mail) => item + '<a href="' + mail + '" aria-label="QQ 邮箱" title="QQ 邮箱">')
     // Restore Redefine's own arrow, SVG font icon, classes, and click handler.
     .replace('onclick="scrollToMain()"', 'onclick="scrollToMain()" role="button" tabindex="0" aria-label="阅读最新文章"')
-    .replace('</head>', '<link rel="preload" href="/fonts/elo-sea-cover-serif.woff2" as="font" type="font/woff2" crossorigin></head>')
 })
 
 // Provide keyboard operations for the existing native navbar controls.
