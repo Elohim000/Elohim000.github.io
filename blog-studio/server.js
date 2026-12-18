@@ -64,10 +64,7 @@ async function start(opts={}){
     if(['/style.css','/app.js','/reader.css','/studio.svg','/studio.ico','/gallery-ui.js','/gallery-ui.css','/site-settings.css','/nav-manage-ui.css','/music-manage-ui.js','/site-settings-ui.js','/nav-manage-ui.js'].includes(path))return sendFile(req,res,p.join(__dirname,path.slice(1)));
     if(path==='/fonts/elo-sea-cover-serif.woff2')return sendFile(req,res,within(site.base,'fonts','elo-sea-cover-serif.woff2'));
     if(path.startsWith('/img/')&&/\.(?:png|jpe?g|webp|gif)$/i.test(path)){
-     const parts=decodeURIComponent(path).slice(1).split('/');
-     let file=within(site.base,...parts);
-     if(!fs.existsSync(file)&&parts[1]==='studio')file=within(site.assets,parts.at(-1));
-     return sendFile(req,res,file)
+     return sendFile(req,res,site.resolveImage(decodeURIComponent(path)))
     }
     return respond(res,404,'不存在')
    }
@@ -94,6 +91,7 @@ async function start(opts={}){
    }
    const data=JSON.parse((await body(req,8*1024*1024)).toString()||'{}');
    switch(path){
+    case '/api/discard-images':ok(['workspace','home','gallery','settings','music'].includes(data.scope),'暂存范围无效');site.discardImages(data.scope);return json(res,{});
     case '/api/gallery-state':return json(res,gallery.read());
     case '/api/gallery-save':return json(res,gallery.save(data));
     case '/api/manage-song':musicManager.save(data);return json(res,site.state());
@@ -127,7 +125,7 @@ async function start(opts={}){
   try{origin=await listen(server,opts.port??48317)}
   catch(err){if(err.code!=='EADDRINUSE'||opts.port!==undefined)throw err;origin=await listen(server,0)}
  }catch(err){web.close();throw err}
- function close(){server.close();web.close();server.closeAllConnections();web.closeAllConnections();preview.close()}
+ function close(){server.close();web.close();server.closeAllConnections();web.closeAllConnections();try{preview.close()}finally{site.discardImages()}}
  return {origin,close}
 }
 if(require.main===module){

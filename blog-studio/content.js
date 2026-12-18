@@ -103,6 +103,58 @@ function openSite(siteRoot,studioRoot){
  const load=s=>yaml.load(s,{schema:yaml.JSON_SCHEMA}),cfg=within(root,'_config.redefine.yml'),base=within(root,'source'),postDir=within(base,'_posts');
  const mainConfig=load(read(within(root,'_config.yml')));
  const drafts=within(local,'drafts'),assets=within(local,'assets'),backups=within(local,'backups');
+ // Each running Studio keeps unsaved uploads outside the publishable source tree.
+ const stageDir=within(local,'pending-images',crypto.randomUUID()),draftImages=within(local,'draft-images'),staged=new Map();
+ function imageSegments(url){
+  ok(typeof url==='string'&&url.startsWith('/img/')&&!/[?#%\\]/.test(url),'图片地址无效');
+  return url.slice(1).split('/');
+ }
+ function localImage(url){
+  const entry=staged.get(url);
+  if(entry&&fs.existsSync(entry.file))return entry.file;
+  if(/^\/img\/[^/]+\/[^/]+-[a-f0-9]{16}\.(?:png|jpg|gif|webp)$/i.test(url)){
+   const file=within(draftImages,...imageSegments(url));if(fs.existsSync(file))return file;
+  }
+  if(/^\/img\/studio\/[a-f\d]{32}\.(?:png|jpg|gif|webp)$/i.test(url)){
+   const file=within(assets,p.basename(url));if(fs.existsSync(file))return file;
+  }
+  return null;
+ }
+ function resolveImage(url){
+  const pub=within(base,...imageSegments(url));
+  return fs.existsSync(pub)?pub:localImage(url)||pub;
+ }
+ function stagedLinks(markdown){
+  const matches=String(markdown??'').match(/\/img\/(?:[\w\u3400-\u9fff\u3040-\u30ff-]+\/[\w\u3400-\u9fff\u3040-\u30ff-]+-[a-f\d]{16}|studio\/[a-f\d]{32})\.(?:png|jpg|gif|webp)\b/gi)||[];
+  return [...new Set(matches)];
+ }
+ function commitImages(urls,action,target=base){
+  const copies=[];
+  try{
+   for(const url of new Set(urls.filter(Boolean))){
+    const from=localImage(url);if(!from)continue;
+    const publicPath=within(base,...imageSegments(url)),digest=version(from);
+    const id=/([a-f\d]{32}|[a-f\d]{16})\.[a-z]+$/i.exec(url)?.[1];
+    ok(digest&&id&&digest.startsWith(id.toLowerCase()),'暂存的图片已改变，请重新添加');
+    if(fs.existsSync(publicPath)){ok(version(publicPath)===digest,'已有同名但内容不同的图片，未覆盖');if(target===base||target===draftImages)continue}
+    const dest=within(target,...imageSegments(url));
+    if(fs.existsSync(dest)){ok(version(dest)===digest,'已有同名但内容不同的图片，未覆盖');continue}
+    atomic(dest,fs.readFileSync(from),'');copies.push([dest,digest]);
+   }
+   return action();
+  }catch(error){
+   for(const [dest,digest] of copies.reverse())if(version(dest)===digest)fs.unlinkSync(dest);
+   throw error;
+  }
+ }
+ function discardImages(scope){
+  for(const [url,entry] of staged)if(!scope||scope===entry.scope){
+   if(fs.existsSync(entry.file))fs.unlinkSync(entry.file);
+   staged.delete(url);
+  }
+  if(!staged.size&&fs.existsSync(stageDir))fs.rmdirSync(stageDir);
+ }
+
  // Unused categories live locally. Published categories always come from Hexo posts.
  const registry=within(local,'categories.json'),{slugize}=req('hexo-util');
  const normalized=name=>String(name).normalize('NFKC').trim().replace(/\s+/gu,' ');
@@ -153,7 +205,7 @@ function openSite(siteRoot,studioRoot){
  function imagePath(input){
   const s=text(input||'',320);if(!s)return '';
   ok(/^\/(?!\/)/.test(s)&&!/[\\?#]/.test(s)&&/\.(jpg|png|gif|jpeg|webp)$/i.test(s),'请用站内图片路径，或上传一张图片');
-  const target=within(base,...s.slice(1).split('/'));ok(fs.existsSync(target)||(/^\/img\/studio\/[a-f\d]{32}\.[a-z]+$/.test(s)&&fs.existsSync(within(assets,p.basename(s)))),'找不到图片：'+s);return s;
+  const target=resolveImage(s);ok(fs.statSync(target,{throwIfNoEntry:false})?.isFile(),'找不到图片：'+s);return s;
  }
  function buildArticle(a){
   const id=text(a.id,110),title=text(a.title);ok(title&&validPart(id)&&!/[#%]/.test(id),'请填写标题和有效的文件名');
@@ -196,20 +248,15 @@ function openSite(siteRoot,studioRoot){
   const checked=parse(s,id);ok(checked.title===title&&checked.date===(changeDate?timestamp(created):String(h.date||''))&&(mode!=='keep'||checked.updated===String(h.updated||'')),'写回校验失败');
   return {s,f,d,id};
  }
- function materialize(s,target){
-  for(const q of new Set(s.match(/\/img\/studio\/[a-f\d]{32}\.(?:png|webp|jpg|gif)/g)||[])){
-   const file=within(target,...q.slice(1).split('/')),src=within(assets,p.basename(q));if(fs.existsSync(file)){ok(version(file).startsWith(p.basename(q).split('.')[0]),'同名图片已存在');continue}
-   ok(version(src).startsWith(p.basename(q).split('.')[0]),'找不到已上传的素材');atomic(file,fs.readFileSync(src),'')
-  }
- }
+ function materialize(s,target){commitImages(stagedLinks(s),()=>{},target)}
  function saveArticle(a){
   const {s,f,d,id}=buildArticle(a);
   if(a.asDraft){
    const draft=s.replace(/^(---\r?\n)/,'$1# studio-base: '+(a.sourceRev||'new')+'\n');
-   atomic(d,draft,a.draft?a.rev:'',backups);return article(id,true)
+   commitImages(stagedLinks(s),()=>atomic(d,draft,a.draft?a.rev:'',backups),draftImages);return article(id,true)
   }
   ok(a.draft||!fs.existsSync(d),'这篇文章另有本机草稿，请先打开草稿');
-  materialize(s,base);atomic(f,s,a.sourceRev,backups);
+  commitImages(stagedLinks(s),()=>atomic(f,s,a.sourceRev,backups));
   if(a.draft&&version(d)===a.rev){fs.mkdirSync(backups,{recursive:true});fs.renameSync(d,p.join(backups,crypto.randomUUID()+'-'+id+'.md'))}
   return article(id)
  }
@@ -220,6 +267,7 @@ function openSite(siteRoot,studioRoot){
   else if(info.slot==='music')folder='music-covers';
   else if(info.slot==='gallery')folder='gallery';
   else if(info.slot==='avatar')folder='site';
+  else if(info.slot==='about')folder='about';
   else if(info.id){
    const id=text(info.id,110);ok(validPart(id)&&!/[#%]/.test(id),'请先填写有效的文章文件名');
    folder=safeMediaName(id)||'uploads';
@@ -234,8 +282,14 @@ function openSite(siteRoot,studioRoot){
   const digest=hash(b);
   const name=label+'-'+digest.slice(0,16)+'.'+ext,dest=within(base,'img',folder,name);
   if(fs.existsSync(dest))ok(version(dest)===digest,'已有同名但内容不同的图片，未覆盖');
-  else atomic(dest,b,'');
-  return '/img/'+folder+'/'+name
+  const url='/img/'+folder+'/'+name;
+  if(fs.existsSync(dest))return url;
+  const scope={wallpaper:'home',gallery:'gallery',avatar:'settings',about:'settings',music:'music'}[info.slot]||'workspace';
+  if(!staged.has(url)){
+   const file=within(stageDir,crypto.randomUUID()+'.'+ext);
+   atomic(file,b,'');staged.set(url,{file,scope});
+  }
+  return url
  }
  function config(){
   const raw=read(cfg),c=load(raw),banner=c.home_banner;
@@ -298,7 +352,7 @@ function openSite(siteRoot,studioRoot){
    s=field(s,key,encoded);
   }
   ok(JSON.stringify(load(s))===JSON.stringify(c),'校验未通过，未改动原配置');
-  if(s!==raw){materialize(s,base);atomic(cfg,s,rev,backups)}
+  if(s!==raw)commitImages(stagedLinks(s),()=>atomic(cfg,s,rev,backups))
  }
  function home(o){
   const opening=lines(o.opening).map(s=>text(s)),quotes=lines(o.quotes).map(s=>text(s,300));
@@ -333,7 +387,7 @@ function openSite(siteRoot,studioRoot){
    mutate(o,updates);return item
   }catch(e){for(const [f,h] of added)if(version(f)===h)fs.unlinkSync(f);throw e}
  }
- return {root,local,base,assets,backups,mutate,state,directory,saveDirectory,article,addCategory,buildArticle,saveArticle,materialize,image,home,reorder,addSong,config}
+ return {root,local,base,assets,backups,mutate,state,directory,saveDirectory,article,addCategory,buildArticle,saveArticle,materialize,image,resolveImage,commitImages,stagedLinks,discardImages,home,reorder,addSong,config}
 }
 module.exports={openSite,hash,mediaType,ok,within,read,version};
 

@@ -39,15 +39,9 @@ function setYaml(src,keys,value,block=false){
  return rows.join(newline);
 }
 function parseAbout(src){
- const first=/^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/.exec(src);
+ const first=/^\uFEFF?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/.exec(src);
  ok(first,'关于页面缺少文章设置，未修改');
- const rows=src.slice(first[0].length).split(/\r?\n/);
- return {head:first[0],rows,fields:rows.flatMap((line,id)=>{
-  if(!line.trim()||/^\s*-\s+\*\*(?:GitHub|Email)\*\*:/.test(line)||/^\s*(?:<|<!--|{%|~~~)/.test(line))return [];
-  const prefix=/^\s*(?:#{1,6}\s+|[-*+]\s+|\d+\.\s+)?/.exec(line)[0];
-  const base={id,kind:/^\s*#+/.test(prefix)?'heading':/^\s*(?:[-*+]|\d+\.)/.test(prefix)?'list':'text',prefix,value:line.slice(prefix.length)};
-  return [base];
- })};
+ return {head:first[0],body:src.slice(first[0].length)};
 }
 function shortcutPath(s){
  s=plain(s,480,'快捷入口地址');
@@ -70,7 +64,7 @@ function openSiteSettings(site){
   const cardLinks=Object.entries(native?.links||{}).map(([name,item])=>({name,path:item?.path==='none'?(item.studio_path||'/'):item?.path||'/',icon:item?.icon||'',hidden:item?.path==='none'}));
   const github=socials.find(s=>s.icon==='github')?.url||'';
   const email=(socials.find(s=>s.name==='email'||/^mailto:/i.test(s.url))?.url||'').replace(/^mailto:/i,'');
-  const view={rev,title:theme.info?.title||main.title||'',description:theme.info?.subtitle||main.description||'',github,email,avatar,heading:native?.title||'',links:cardLinks,about:about.fields.map(({id,kind,value})=>({id,kind,value})),destinations,icons};
+  const view={rev,title:theme.info?.title||main.title||'',description:theme.info?.subtitle||main.description||'',github,email,avatar,heading:native?.title||'',links:cardLinks,about:about.body,destinations,icons};
   return {view,raw,main,theme,about};
  }
  const read=()=>data().view;
@@ -109,14 +103,11 @@ function openSiteSettings(site){
   const github=plain(body.github,240,'GitHub 链接',true), email=plain(body.email,180,'邮箱',true);
   if(github!==old.github)ok(!github||/^https:\/\/github\.com\/[a-z0-9-]+\/?$/i.test(github),'请填 GitHub 个人主页，如 https://github.com/Elohim000');
   if(email!==old.email)ok(!email||/^[A-Z0-9.!#$%&'*+/=?^_\x60{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email),'请填写正确的邮箱地址');
-  const {head,rows,fields}=d.about, byId=new Map(fields.map(field=>[field.id,field]));
-  ok(Array.isArray(body.about)&&body.about.length===fields.length,'关于内容的结构已改变');
-  const updated=new Set();
-  for(const {id,value} of body.about){
-   const field=byId.get(id);
-   ok(field&&!updated.has(id)&&typeof value==='string'&&value.length<=6000&&!/[\r\n\u0000]/.test(value),'关于内容格式不正确');
-   updated.add(id);
-   if(value!==field.value)rows[id]=field.prefix+value.trim();
+  ok(typeof body.about==='string'&&Buffer.byteLength(body.about,'utf8')<=384*1024&&!body.about.includes('\u0000'),'关于我正文应是 384 KiB 内的 Markdown 文本');
+  const changedAbout=body.about!==old.about;
+  if(changedAbout){
+   const head=d.about.head;
+   out.about=head+(head.endsWith('\n')?'':nl(d.raw.about))+body.about;
   }
   if(github!==old.github || email!==old.email){
    const setSocial=(kind,url)=>{
@@ -130,20 +121,23 @@ function openSiteSettings(site){
     }
     throw Error('无法定位首页联系方式配置，未保存');
    };
-   const setContact=(kind,value)=>{
-    const index=rows.findIndex(row=>new RegExp('^\\s*-\\s+\\*\\*'+kind+'\\*\\*:','i').test(row));
-    ok(index>=0,'无法定位关于页的联系方式，未保存');
-    rows[index]='- **'+kind+'**: '+(value?(kind==='GitHub'?'['+value.replace(/^https:\/\/github\.com\//i,'').replace(/\/$/,'')+']('+value+')':'\x60'+value+'\x60'):'未设置');
-   };
-   if(github!==old.github){setSocial('github',github);setContact('GitHub',github)}
-   if(email!==old.email){setSocial('email',email?'mailto:'+email:'');setContact('Email',email)}
+   if(github!==old.github)setSocial('github',github);
+   if(email!==old.email)setSocial('email',email?'mailto:'+email:'');
   }
-  out.about=head+rows.join(nl(d.raw.about));
+  const images=[];
+  const uploadPaths=body.aboutUploads??[];
+  ok(Array.isArray(uploadPaths)&&uploadPaths.length<=80,'关于我上传图片列表无效');
+  if(changedAbout){
+   for(const uri of new Set(uploadPaths)){
+    ok(typeof uri==='string'&&/^\/img\/about\/[^/\\?#]+-[a-f0-9]{16}\.(?:jpg|png|gif|webp)$/.test(uri),'关于我图片路径不正确');
+    if(body.about.includes(uri))images.push(uri);
+   }
+  }
   if(body.avatar && body.avatar!==old.avatar){
    ok(typeof body.avatar==='string'&&/^\/img\/site\/[^/\\?#]+-[a-f0-9]{16}\.(?:jpg|png|gif|webp)$/.test(body.avatar),'头像路径不正确');
-   const name=body.avatar.split('/').at(-1), file=within(root,'source','img','site',name), pixels=fs.readFileSync(file);
+   const name=body.avatar.split('/').at(-1), file=site.resolveImage(body.avatar), pixels=fs.readFileSync(file);
    ok(pixels.length<=4*1024*1024&&mediaType(pixels)===path.extname(name).slice(1),'头像文件无效');
-   set('theme',['defaults','avatar'],quote(body.avatar));
+   set('theme',['defaults','avatar'],quote(body.avatar));images.push(body.avatar);
   }
   load(out.theme);load(out.main);
   const changes=Object.keys(d.raw).filter(key=>out[key]!==d.raw[key]).map(key=>({file:files[key](),before:d.raw[key],after:out[key]}));
@@ -157,8 +151,9 @@ function openSiteSettings(site){
     if(before===null)fs.linkSync(temp,file);else fs.renameSync(temp,file);
    }finally{if(fs.existsSync(temp))fs.unlinkSync(temp)}
   }
-  const done=[];
-  try{
+  const write=()=>{
+   const done=[];
+   try{
    for(const item of changes){
     ok(version(item.file)===hash(item.before),'文件已被修改，请重新检查，未保存');
     fs.mkdirSync(backups,{recursive:true});
@@ -174,6 +169,8 @@ function openSiteSettings(site){
    }
    throw error;
   }
+  };
+  if(images.length)site.commitImages(images,write);else write();
   return read();
  }
  return {read,save};

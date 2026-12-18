@@ -8,7 +8,7 @@ function trackField(value,label){
 }
 function newCover(site,value){
  ok(typeof value==='string'&&value.length<=320&&/^\/img\/music-covers\/[^\/\\?#]+\.(?:png|jpe?g|gif|webp)$/i.test(value),'请选择上传的歌曲封面');
- ok(fs.statSync(within(site.base,...value.slice(1).split('/')),{throwIfNoEntry:false})?.isFile(),'找不到刚上传的歌曲封面');
+ ok(fs.statSync(site.resolveImage(value),{throwIfNoEntry:false})?.isFile(),'找不到刚上传的歌曲封面');
  return value;
 }
 function lyricsText(value){

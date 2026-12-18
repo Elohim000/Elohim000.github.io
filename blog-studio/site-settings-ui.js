@@ -30,22 +30,32 @@
   input.value=value;input.addEventListener('change',()=>onChange(input.value));
   return put(el('label','studio-settings-field'),el('span',null,title),input);
  }
- async function mount({root,api,dirty=()=>{},notify=()=>{}}){
+ async function mount({root,api,dirty=()=>{},notify=()=>{},previewMarkdown}){
   const status=el('p','studio-settings-note','正在读取站点设置…');
   root.replaceChildren(status);
   let state;
   try{state=await api('site-settings')}catch(error){status.textContent=error.message;return}
-  let pendingAvatar='',saving=false, modified=false, disposed=false;
-  const mark=()=>{modified=true;dirty(true);save.disabled=saving;status.textContent='有未保存的改动'};
+  let busy=false, modified=false, disposed=false;
+  const aboutUploads=new Set();
+  const editor=el('div','studio-settings-editor');
+  const mark=()=>{modified=true;dirty(true);save.disabled=busy;status.textContent='有未保存的改动'};
+  function lock(value,message){
+   busy=value;editor.inert=value;save.disabled=value||!modified;
+   if(message)status.textContent=message;
+  }
+  const fail=error=>{status.textContent=error.message;notify(error.message,true)};
   const save=btn('保存设置','primary',async()=>{
-   if(saving||!modified)return;saving=true;save.disabled=true;status.textContent='正在保存…';
+   if(busy||!modified)return;
+   lock(true,'正在保存…');
    try{
-    const payload={...state,avatar:pendingAvatar||state.avatar};
-    await api('save-site-settings',payload);
-    modified=false;dirty(false);notify('已保存到博客项目，网站需重新构建后更新');
-    if(!disposed)await mount({root,api,dirty,notify});
-   }catch(error){status.textContent=error.message;notify(error.message)}
-   finally{saving=false;save.disabled=!modified}
+    const payload=structuredClone({...state,aboutUploads:[...aboutUploads]});
+    const saved=await api('save-site-settings',payload);
+    if(disposed)return;
+    state.rev=saved.rev;aboutUploads.clear();modified=false;dirty(false);
+    status.textContent='已保存到本地博客项目。';
+    notify('已保存到博客项目，网站需重新构建后更新');
+   }catch(error){if(!disposed)fail(error)}
+   finally{if(!disposed)lock(false)}
   });
   save.disabled=true;
   const top=put(el('header','studio-settings-bar'),put(el('div'),el('h2',null,'站点设置'),el('p','studio-settings-note','在这里改博客的门面，不用打开配置文件。')),save);
@@ -55,14 +65,16 @@
   if(state.avatar)avatarImg.src=state.avatar;
   const upload=el('input');upload.type='file';upload.accept='image/jpeg,image/png,image/gif,image/webp';
   upload.addEventListener('change',async()=>{
-   const file=upload.files[0];if(!file)return;
+   const file=upload.files[0];upload.value='';
+   if(!file||busy)return;
    if(file.size>4*1024*1024){status.textContent='头像不能超过 4 MiB';return}
-   upload.disabled=true;
+   lock(true,'正在读取头像…');
    try{
     const result=await api('image',file,{slot:'avatar',filename:file.name});
-    pendingAvatar=result.path;avatarImg.src=pendingAvatar;avatarImg.hidden=false;mark();
-   }catch(error){status.textContent=error.message;notify(error.message)}
-   finally{upload.disabled=false}
+    if(disposed)return;
+    state.avatar=result.path;avatarImg.src=state.avatar;avatarImg.hidden=false;mark();
+   }catch(error){if(!disposed)fail(error)}
+   finally{if(!disposed)lock(false)}
   });
   info.append(put(el('div','studio-settings-avatar-row'),avatarImg,put(el('label','studio-settings-field'),el('span',null,'更换头像'),upload)),put(el('div','studio-settings-grid'),
    field('站点名称',state.title,v=>{state.title=v;paintCard();mark()},{max:100}),
@@ -114,36 +126,48 @@
    paintLinks();paintCard();mark();rows.lastElementChild?.querySelector('input')?.select();
   });
   card.append(put(el('div','studio-settings-card-layout'),put(el('div'),el('p','studio-settings-note','卡片预览'),cardPreview),put(el('div'),heading,rows,add)));
-  const contact=section('联系方式','更新首页社交按钮和「关于我」页面里的联系方式。');
+  const contact=section('联系方式','只更新首页社交按钮。「关于我」里的联系方式直接在下方正文编辑。');
   contact.append(put(el('div','studio-settings-grid'),field('GitHub 个人主页',state.github,v=>{state.github=v;mark()},{max:240,placeholder:'https://github.com/用户名'}),field('邮箱',state.email,v=>{state.email=v;mark()},{type:'email',max:180})));
-  const about=el('details','studio-settings-section studio-settings-about');
-  about.append(el('summary',null,'关于我 · 编辑页面内容'),el('p','studio-settings-note','按段落编辑；小标题、项目符号和已有行内格式会保留。联系方式在上方修改。'));
-  for(const row of state.about){
-   const rowLabel=row.kind==='heading'?'小标题':row.kind==='list'?'列表项':'正文段落';
-   const tokens=[];
-   const pattern=/(\*\*|__|\*|_|\x60)(.+?)\1|\[([^\]]+)\]\(([^)]+)\)/g;
-   let start=0;
-   const original=row.value;
-   for(const match of original.matchAll(pattern)){
-    if(match.index>start)tokens.push({value:original.slice(start,match.index),before:'',after:'',label:'普通文字'});
-    if(match[3])tokens.push({value:match[3],before:'[',after:']('+match[4]+')',label:'链接文字'});
-    else tokens.push({value:match[2],before:match[1],after:match[1],label:match[1].length===2?'加粗文字':match[1]==='\x60'?'代码文字':'强调文字'});
-    start=match.index+match[0].length;
-   }
-   if(start<original.length||!tokens.length)tokens.push({value:original.slice(start),before:'',after:'',label:'普通文字'});
-   const edits=el('div','studio-settings-about-row');
-   edits.append(el('p','studio-settings-note',rowLabel));
-   const update=()=>{row.value=tokens.map(t=>t.before+t.value+t.after).join('');mark()};
-   for(const token of tokens){
-    const box=el('textarea');box.rows=token.value.length>65?3:1;box.value=token.value;box.maxLength=1200;
-    box.addEventListener('input',()=>{token.value=box.value.replace(/[\r\n]+/g,' ');update()});
-    if(tokens.length>1)edits.append(put(el('label','studio-settings-field'),el('span',null,token.label),box));
-    else {box.setAttribute('aria-label',rowLabel);edits.append(box)}
-   }
-   about.append(edits);
-  }
+  const about=section('关于我','这里编辑的是页面整篇正文。可以自由添加标题、段落、列表、链接或代码块。');
+  const box=el('textarea','studio-settings-markdown');
+  box.value=state.about;box.rows=16;box.spellcheck=false;
+  box.setAttribute('aria-label','关于我 Markdown 正文');
+  box.addEventListener('input',()=>{state.about=box.value;mark()});
+  const inlineUpload=el('input');
+  inlineUpload.type='file';inlineUpload.hidden=true;
+  inlineUpload.accept='image/jpeg,image/png,image/gif,image/webp';
+  const addImage=btn('插入图片','secondary',()=>inlineUpload.click());
+  inlineUpload.addEventListener('change',async()=>{
+   const file=inlineUpload.files[0];inlineUpload.value='';
+   if(!file||busy)return;
+   if(file.size>16*1024*1024){status.textContent='图片不能超过 16 MiB';return}
+   if(aboutUploads.size>=80){status.textContent='每次保存前最多插入 80 张新图片';return}
+   const start=box.selectionStart,end=box.selectionEnd;
+   lock(true,'正在准备图片…');
+   try{
+    const {path}=await api('image',file,{slot:'about',filename:file.name});
+    if(disposed)return;
+    aboutUploads.add(path);
+    const caption=file.name.replace(/\.[^.]+$/,'').replace(/[\r\n[\]\\]/g,' ');
+    box.setRangeText('!['+caption+']('+path+')',start,end,'end');
+    state.about=box.value;mark();
+   }catch(error){if(!disposed)fail(error)}
+   finally{if(!disposed){lock(false);box.focus()}}
+  });
+  const preview=btn('预览正文','secondary',async()=>{
+   if(busy||!previewMarkdown)return;
+   lock(true,'正在渲染预览…');
+   try{
+    await previewMarkdown(state.about);
+    if(!disposed)status.textContent=modified?'有未保存的改动':'预览不保存正文。';
+   }catch(error){if(!disposed)fail(error)}
+   finally{if(!disposed)lock(false)}
+  });
+  preview.disabled=!previewMarkdown;
+  about.append(put(el('div','studio-settings-markdown-tools'),addImage,preview,inlineUpload),box);
   paintCard();paintLinks();
-  root.replaceChildren(top,status,info,card,contact,about);
+  editor.append(info,card,contact,about);
+  root.replaceChildren(top,status,editor);
   return {dispose:()=>{disposed=true},isDirty:()=>modified};
  }
  window.studioSiteSettings={mount};

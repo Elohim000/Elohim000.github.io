@@ -22,7 +22,7 @@
   bar.append(heading,save);
   const drop=el('div','studioGalleryDrop');
   const copy=el('div');
-  copy.append(el('strong',null,'将图片拖到这里'),el('p',null,'可一次添加多张，支持 JPG、PNG、WebP、GIF，单张最大 16 MB。'));
+  copy.append(el('strong',null,'将图片拖到这里'),el('p',null,'可一次选多张。保存相册后才会复制图片到博客项目。'));
   const pick=button('选择图片','btn');
   const files=el('input');
   files.type='file';
@@ -30,6 +30,7 @@
   files.multiple=true;
   files.hidden=true;
   drop.append(copy,pick,files);
+  pick.title='JPG、PNG、WebP、GIF，单张最大 16 MB';
   const counter=el('p','studioGalleryCounter caption');
   counter.setAttribute('aria-live','polite');
   const list=el('ol','studioGalleryList');
@@ -118,7 +119,7 @@
      }catch(e){errors.push(file.name+'：'+e.message)}
     }
    }finally{busy=false;dirty(changed);render()}
-   let info=added?'已添加 '+added+' 张图片，请保存相册。':'';
+   let info=added?'已选中 '+added+' 张图片。保存前可调整顺序或移除。':'';
    if(duplicates)info+=' 已跳过 '+duplicates+' 张重复图片。';
    if(errors.length)info+=' '+errors.slice(0,3).join('；')+(errors.length>3?'（另有 '+(errors.length-3)+' 项未添加）':'');
    notify(info.trim(),errors.length>0);

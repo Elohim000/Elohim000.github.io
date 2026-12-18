@@ -11,8 +11,7 @@
 .studio-settings-field{display:grid;gap:.35rem;align-content:start;min-width:0}
 .studio-settings-field[hidden]{display:none}
 .studio-settings-field>span,.studio-settings-visible{font-size:.82rem}
-.studio-settings-field :is(input,select,textarea),.studio-settings-about-row>textarea{width:100%;min-width:0;box-sizing:border-box;padding:.52rem .62rem;border:1px solid var(--line,#c3d7df);border-radius:.55rem;color:inherit;background:transparent}
-.studio-settings-field select option{color:CanvasText;background:Canvas}
+.studio-settings-field :is(input,select,textarea),.studio-settings-field select option{color:CanvasText;background:Canvas}
 .studio-settings-avatar-row{display:flex;align-items:center;gap:.75rem;margin:.75rem 0 1rem}
 .studio-settings-avatar{width:3.75rem;height:3.75rem;object-fit:cover;border-radius:50%;border:1px solid var(--line,#c3d7df)}
 .studio-settings-avatar[hidden]{display:none}
@@ -34,9 +33,9 @@
 .studio-settings-link-actions{grid-column:2;display:flex;align-items:center;flex-wrap:wrap;gap:.3rem}
 .studio-settings-link-actions .quiet{padding:.28rem .42rem}
 .studio-settings-visible{display:inline-flex;align-items:center;gap:.3rem;margin-right:.2rem}
-.studio-settings-about summary{cursor:pointer;font-weight:650}
-.studio-settings-about-row{display:grid;gap:.45rem;padding:.6rem 0;border-top:1px solid var(--line,#c3d7df)}
-.studio-settings-about-row>.studio-settings-note{margin:0}
-.studio-settings-about-row textarea{resize:vertical}
 @media(max-width:690px){.studio-settings-card-layout{grid-template-columns:1fr}.studio-settings-card-layout>div:first-child{max-width:26rem}}
 @media(max-width:410px){.studio-settings-grid{grid-template-columns:1fr}.studio-settings-section{padding:.8rem}.studio-settings-link-row{padding:.4rem}}
+
+.studio-settings-markdown-tools{display:flex;align-items:center;gap:.5rem;margin:.7rem 0}
+.studio-settings-markdown{display:block;width:100%;box-sizing:border-box;min-height:16rem;padding:.85rem 1rem;resize:vertical;border:1px solid var(--line,#c3d7df);border-radius:.65rem;color:inherit;background:var(--bg,transparent);font: .9rem/1.7 Consolas,"Microsoft YaHei",monospace;tab-size:4}
+.studio-settings-editor[inert]{opacity:.7}

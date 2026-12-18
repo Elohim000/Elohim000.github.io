@@ -35,23 +35,29 @@ function openGallery(site){
   const seen=new Set();
   const next=input.rows.map(row=>{
    ok(row&&typeof row==='object','图片记录格式不正确');
-   const image=row.image,dest=safeImage(site,image),existing=previous.get(image);
+   const image=row.image,existing=previous.get(image);
+   safeImage(site,image);
    ok(!seen.has(image),'相册已经有这张图片');
    seen.add(image);
-   if(!existing)ok(fs.existsSync(dest)&&fs.statSync(dest).isFile(),'找不到已上传的图片');
+   if(!existing){
+    const resolved=site.resolveImage(image);
+    ok(resolved&&fs.statSync(resolved,{throwIfNoEntry:false})?.isFile(),'找不到已选的图片，请重新添加');
+   }
    return {...existing,image,title:field(row.title,160),description:field(row.description,500)};
   });
   if(JSON.stringify(next.map(({image,title,description})=>({image,title,description})))===JSON.stringify(rows))return {rev,rows};
   const heading=(raw??'').match(/^(?:[ \t]*#[^\r\n]*(?:\r?\n|$)|[ \t]*\r?\n)*/)?.[0]??'';
   const output=(heading&&!heading.endsWith('\n')?heading+'\n':heading)+yaml.dump(next,{schema:yaml.JSON_SCHEMA,lineWidth:-1,noRefs:true,forceQuotes:true,quotingType:'"'});
   const tmp=path+'.studio-'+crypto.randomUUID()+'.tmp';
-  fs.mkdirSync(p.dirname(path),{recursive:true});
-  try{
-   fs.writeFileSync(tmp,output,{flag:'wx'});
-   ok(version(path)===rev,'相册已被其他程序修改，未覆盖');
-   if(raw===null)fs.copyFileSync(tmp,path,fs.constants.COPYFILE_EXCL);
-   else fs.renameSync(tmp,path);
-  }finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp)}
+  site.commitImages(next.filter(row=>!previous.has(row.image)).map(row=>row.image),()=>{
+   fs.mkdirSync(p.dirname(path),{recursive:true});
+   try{
+    fs.writeFileSync(tmp,output,{flag:'wx'});
+    ok(version(path)===rev,'相册已被其他程序修改，未覆盖');
+    if(raw===null)fs.copyFileSync(tmp,path,fs.constants.COPYFILE_EXCL);
+    else fs.renameSync(tmp,path);
+   }finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp)}
+  });
   return read();
  }
  function upload(bytes,filename){

@@ -42,14 +42,24 @@ function pending(){return linksDirty||dirty||homeDirty||changedOrder||featureDir
 function signal(){window.chrome?.webview?.postMessage(pending()?'dirty':'clean')}
 function trackDirty(x){dirty=x;$('saved').textContent=x?'有未保存的修改':editing?.draft?'已存为草稿':editing?.id?'已保存到本地':'新文章';signal()}
 window.addEventListener('beforeunload',e=>{if(pending()&&!window.chrome?.webview){e.preventDefault();e.returnValue=''}});
+async function releaseImages(page){
+ if(['workspace','home','gallery','settings','music'].includes(page))await api('discard-images',{scope:page});
+ if(page==='music')$('songCover').value='';
+}
+let leaving=false;
 async function leave(){
- if(inSave||featureBusy)return false;if(!pending())return true;
+ if(inSave||featureBusy||leaving)return false;
+ leaving=true;
+ try{
+ if(!pending()){await releaseImages(active);return true}
  const d=$('confirm');d.returnValue='';d.showModal();
  const reply=await new Promise(resolve=>d.addEventListener('close',()=>resolve(d.returnValue),{once:true}));
  if(reply!=='leave')return false;
+ await releaseImages(active);
  linksDirty=false;featureDirty=false;
  if(homeDirty)fillHome();if(changedOrder)playlist();
  trackDirty(false);homeDirty=false;changedOrder=false;signal();return true
+ }finally{leaving=false}
 }
 $('keep').onclick=()=>$('confirm').close('keep');$('leave').onclick=()=>$('confirm').close('leave');
 function setPage(page){
@@ -59,14 +69,19 @@ function setPage(page){
  for(const n of document.querySelectorAll('[data-page]'))n.classList.toggle('on',n.dataset.page===(page==='workspace'?'articles':page));
  notify('');window.scrollTo(0,0)
 }
+let switchingPage=false;
 async function visit(page){
- if(!state||page===active||!(await leave()))return;
+ if(!state||page===active||switchingPage)return;
+ switchingPage=true;
+ try{
+ if(!(await leave()))return;
  if(page==='bookmarks'){
    directory=await api('directory',{kind:page});renderDirectory(page)
  }else if(features[page]){
-   await window[features[page]].mount({root:$(page),api:featureApi,dirty:markFeatureDirty,notify})
+   await window[features[page]].mount({root:$(page),api:featureApi,dirty:markFeatureDirty,notify,previewMarkdown:body=>readBuffer({title:'关于我',body,math:true},document.activeElement)})
  }
  setPage(page);if(page==='review')await check();if(page==='articles')library();if(page==='home')fillHome()
+ }finally{switchingPage=false}
 }
 for(const tab of document.querySelectorAll('[data-page]'))tab.onclick=()=>run(()=>visit(tab.dataset.page));
 bind('back',()=>visit('articles'));bind('brand',()=>visit('articles'));
@@ -234,11 +249,11 @@ async function image(file,target){
  if(!file)return;if(file.size>16*1024*1024)throw Error('请选择 16 MB 以内的图片');
  const slot=['light','dark'].includes(target)?'wallpaper':target==='songCover'?'music':'article';
  const id=slot==='article'?slug():'',original=editing;
- const path=(await api('image',file,{slot,id,filename:file.name})).path;
- if(slot==='article'&&original!==editing){notify('图片已复制到 source'+path);return}
+ const path=(await featureApi('image',file,{slot,id,filename:file.name})).path;
+ if(slot==='article'&&original!==editing){notify('图片已暂存，保存后才写入博客');return}
  if(target==='body')insert('\n![]('+path+')\n','','',true);
  else{$(target).value=path;$(target).dispatchEvent(new Event('input',{bubbles:true}))}
- notify('已复制到 source'+path)
+ notify('图片已暂存，保存后才写入博客')
 }
 $('picker').onchange=()=>run(()=>image($('picker').files[0],uploadTarget));
 $('body').onpaste=e=>{const f=[...e.clipboardData.files].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();run(()=>image(f,'body'))}};
@@ -271,8 +286,12 @@ function fillHome(){
 }
 $('home').oninput=e=>{homeDirty=true;if(['light','dark'].includes(e.target.id))pic(e.target.id);updateScene();signal()};
 bind('saveHome',async()=>{
+ if(inSave||featureBusy)return;
  const data={rev:state.rev};for(const id of ['opening','quotes','light','dark'])data[id]=$(id).value;
- state=await api('home',data);fillHome();$('sea').src=state.light;notify('已保存首页设置，可通过整站预览查看。')
+ const controls=[...$('home').querySelectorAll('textarea,input,button')], disabled=controls.map(x=>x.disabled);
+ inSave=true;controls.forEach(x=>x.disabled=true);notify('正在保存首页设置…',false,true);
+ try{state=await api('home',data);fillHome();$('sea').src=state.light;notify('已保存首页设置，可通过整站预览查看。')}
+ finally{inSave=false;controls.forEach((x,i)=>x.disabled=disabled[i])}
 });
 function stamp(sec){return Math.floor(sec/60)+':'+String(Math.round(sec)%60).padStart(2,'0')}
 function playlist(reset=true){
@@ -394,12 +413,13 @@ async function build(){
  $('separate').href=data.url;$('frame').src=data.url;$('modal').showModal()
 }
 bind('live',build);
-let previewNumber=0,readerTimer;
-async function readBuffer(){
+let previewNumber=0,readerTimer,readerReturn;
+async function readBuffer(documentBuffer,returnTarget){
  const reader=$('reader'),message=$('readerState');
  if(reader.open)return;
  const n=++previewNumber,activeRead=()=>n===previewNumber&&reader.open;
- const buffer={title:$('title').value,body:$('body').value,math:$('math').checked};
+ readerReturn=returnTarget||$('body');
+ const buffer=documentBuffer||{title:$('title').value,body:$('body').value,math:$('math').checked};
  clearTimeout(readerTimer);
  $('paper').hidden=true;message.hidden=false;message.textContent='正在排版…';reader.showModal();
  try{
@@ -427,9 +447,9 @@ $('editAgain').onclick=()=>$('reader').close();
 $('reader').onclose=()=>{
  if($('reader').open)return;
  clearTimeout(readerTimer);previewNumber++;$('paper').hidden=true;
- $('body').focus({preventScroll:true})
+ readerReturn?.focus({preventScroll:true});readerReturn=null;
 };
-bind('articlePreview',readBuffer);
+bind('articlePreview',()=>readBuffer());
 $('close').onclick=()=>$('modal').close();$('modal').onclose=()=>$('frame').src='about:blank';
 run(async()=>{state=await api('state');refreshSiteLabels();library();fillHome();playlist();$('sea').src=state.light;document.documentElement.dataset.ready='true'});
 
