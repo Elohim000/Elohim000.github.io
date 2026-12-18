@@ -72,7 +72,7 @@
   async function mount({ root, api, dirty, notify }) {
     root.classList.add('nav-manage');
     let state = await api('nav-menu'), saving = false, changed = false, counter = 0;
-    let editing = null;
+    let editing = null, lastSaved = false;
     const modeMemory = new WeakMap();
     const uid = () => 'new-' + ++counter;
     const emptySub = (link = '', name = '') => ({ id: uid(), name, link });
@@ -83,23 +83,44 @@
       state.rows.push(row); editing = row.id; mark(); render();
       list.querySelector('[data-current] input')?.focus();
     });
+    const status = node('span', null, 'nav-save-status');
+    status.setAttribute('role', 'status');
+    status.tabIndex = -1;
+    const toolbar = node('div', null, 'bar nav-save-bar');
     const actions = node('div', null, 'bar buttons');
     actions.append(add, save);
+    toolbar.append(status, actions);
     const heading = node('div', null, 'bar viewHeader');
     const intro = node('div');
     intro.append(node('div', '站点外观', 'eyebrow'), node('h1', '顶部菜单'),
       node('p', '设置网站顶部显示的入口和下拉菜单。网站继续使用 Redefine 原生导航样式。', 'muted'));
-    heading.append(intro, actions);
+    heading.append(intro);
     const panel = node('div', null, 'surface manage-panel');
     const help = node('p', '「首页」固定在首位。保存会修改博客项目的配置，不会自动上线。', 'muted manage-help');
     const body = node('ol', null, 'manage-list nav-manage-list');
     const list = body;
     panel.append(help, body);
-    root.replaceChildren(heading, panel);
+    root.replaceChildren(heading, toolbar, panel);
+    list.addEventListener('focusin', ({ target }) => {
+      requestAnimationFrame(() => {
+        if (target !== document.activeElement || !target.isConnected) return;
+        const ceiling = toolbar.getBoundingClientRect().bottom + 8;
+        const { top } = target.getBoundingClientRect();
+        if (top < ceiling) window.scrollBy({ top: top - ceiling, behavior: 'instant' });
+      });
+    });
+
+    function syncControls() {
+      const label = saving ? '正在保存…' : changed ? '未保存' : lastSaved ? '已保存到项目' : '无未保存更改';
+      if (status.textContent !== label) status.textContent = label;
+      status.dataset.state = saving ? 'saving' : changed ? 'dirty' : 'clean';
+      save.disabled = saving || !changed;
+      add.disabled = saving || state.rows.length >= 28;
+    }
 
     function mark() {
       changed = true;
-      save.disabled = saving;
+      syncControls();
       dirty(true);
     }
     function move(rows, i, offset) {
@@ -120,8 +141,7 @@
         val => { row.link = val; mark(); }, 1024);
     }
     function render() {
-      save.disabled = saving || !changed;
-      add.disabled = saving || state.rows.length >= 28;
+      syncControls();
       list.replaceChildren();
       for (const [i, row] of state.rows.entries()) {
         const isHome = row.name === 'Home' && i === 0;
@@ -213,19 +233,22 @@
       if (saving || !changed) return;
       saving = true;
       const before = state.rows.findIndex(row => row.id === editing);
-      render();
+      syncControls();
+      list.inert = true;
       try {
         state = await api('save-nav-menu', state);
         editing = state.rows[before]?.id ?? null;
         changed = false;
+        lastSaved = true;
         dirty(false);
         notify('顶部菜单已保存到博客项目');
       } catch (err) {
         notify(err?.message || '顶部菜单保存失败', true);
       } finally {
         saving = false;
+        list.inert = false;
         render();
-        if (editing != null) list.querySelector('[data-current] [aria-expanded]')?.focus();
+        (changed ? save : status).focus({ preventScroll: true });
       }
     }
     render();

@@ -1,6 +1,8 @@
 'use strict';
 const icons={"book":"M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14","home":"M3 10 12 3l9 7v10H3zM9 20v-7h6v7","music":"M10 18V5l11-2v13M10 18c0 4-8 4-8 0s8-4 8 0Zm11-2c0 4-8 4-8 0s8-4 8 0Z","check":"M7 4H5v17h14V4h-2M9 2h6v4H9zm-1 11 3 3 5-6","monitor":"M2 4h20v13H2zM8 21h8m-4-4v4","pen":"M15 5l4 4M4 16 17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1z","search":"M18 10a8 8 0 1 0-16 0 8 8 0 1 0 16 0zm-2 6 6 6","back":"M20 12H4m7-7-7 7 7 7","eye":"M2 12Q12-4 22 12 12 28 2 12zm13 0a3 3 0 1 0-6 0 3 3 0 0 0 6 0","save":"M4 3h12l5 5v13H3V3h1m4 0v6h8V3M7 21v-8h10v8","heading":"M4 5v14M14 5v14M4 12h10m3-2 3-2v11","bold":"M6 4h7a4 4 0 0 1 0 8H6zm0 8h8a4 4 0 0 1 0 8H6z","italic":"M11 4h8M5 20h8M15 4 9 20","quote":"M4 13h6V6H4v7q0 4 5 6m5-6h6V6h-6v7q0 4 5 6","list":"M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1","code":"M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16","formula":"M18 6V4H5l8 8-8 8h13v-2","link":"M10 14l4-4M8 11l-3 3a4 4 0 0 0 6 6l3-3m2-4 3-3a4 4 0 1 0-6-6l-3 3","image":"M3 4h18v16H3zm0 13 6-6 4 4 3-3 5 5M15 9h.2","expand":"M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6","down":"M6 9l6 6 6-6","up":"M6 15l6-6 6 6","right":"M9 5l7 7-7 7","sun":"M17 12a5 5 0 1 0-10 0 5 5 0 0 0 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5","moon":"M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z","plus":"M5 12h14M12 5v14","refresh":"M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5m-5 4a8 8 0 0 0 14 5l3-3m0 5v-5h-5","x":"M6 6l12 12M6 18 18 6","upload":"M12 16V3M6 9l6-6 6 6M4 15v6h16v-6","feather":"M6 17 17 6M4 20l3-8 8-8a4 4 0 0 1 6 6l-3 3h-5l2 2-3 3z"};
 const $=id=>document.getElementById(id),key=document.querySelector('meta[name="studio-key"]').content;
+const mast=document.querySelector('.mast');
+new ResizeObserver(()=>document.documentElement.style.setProperty('--mast-height',mast.getBoundingClientRect().height+'px')).observe(mast);
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
 function icon(id){
  const space='http://www.w3.org/2000/svg',node=document.createElementNS(space,'svg'),path=document.createElementNS(space,'path');
@@ -63,6 +65,7 @@ async function leave(){
 }
 $('keep').onclick=()=>$('confirm').close('keep');$('leave').onclick=()=>$('confirm').close('leave');
 function setPage(page){
+ if(page==='workspace'&&active!=='workspace')articleSettingsOpen(false);
  active=page;
  $('directory').hidden=page!=='bookmarks';
  for(const id of ['articles','workspace','music','home','review',...Object.keys(features)])$(id).hidden=page!==id;
@@ -85,37 +88,60 @@ async function visit(page){
 }
 for(const tab of document.querySelectorAll('[data-page]'))tab.onclick=()=>run(()=>visit(tab.dataset.page));
 bind('back',()=>visit('articles'));bind('brand',()=>visit('articles'));
-function markLinks(){linksDirty=true;signal();$('saveDirectory').disabled=false}
+let activeBookmark=null;
+function markLinks(){linksDirty=true;signal();$('saveDirectory').disabled=false;$('directoryStatus').textContent='有未保存的修改'}
 function renderDirectory(kind){
  const tools=kind==='tools',rows=directory.rows;
  $('directoryTitle').textContent=tools?'妙妙小工具':'我的书签';
  $('directoryHint').textContent=tools?'按显示顺序编辑下拉菜单，站内地址以 / 开头。':'输入新分类名即可分组，同类按首次出现的顺序合并。图标留空时显示首字。';
  $('saveDirectory').disabled=!linksDirty;
+ $('directoryStatus').textContent=linksDirty?'有未保存的修改':'没有未保存的修改';
  const list=$('entries');list.replaceChildren();
  const fields=tools?{name:'工具名称',link:'跳转地址'}:{category:'分类',name:'书签名称',link:'HTTPS 地址',description:'简介',image:'图标地址（可选）'};
  rows.forEach((row,i)=>{
-  const line=el('div',null,'entryRow'),controls=el('div',null,'bar');
+  const line=el('section',null,'entryRow bookmarkRow'),controls=el('div',null,'bar bookmarkControls'),form=el('div',null,'bookmarkForm');
+  const expanded=activeBookmark===row,summary=el('div',null,'bookmarkSummary'),heading=el('strong'),group=el('span'),host=el('span');
+  const describe=()=>{
+   heading.textContent=row.name?.trim()||'新书签';group.textContent=row.category?.trim()||'未分组';
+   let label='未填网址';try{label=new URL(row.link).hostname||label}catch{}
+   host.textContent=label;host.title=row.link||'';
+  };
+  describe();const identity=el('div',null,'bookmarkIdentity'),meta=el('div',null,'bookmarkMeta');
+  meta.append(group,host);identity.append(heading,meta);
+  const id='bookmark-fields-'+i;
+  const toggle=button(expanded?'收起':'编辑',()=>{
+   activeBookmark=expanded?null:row;renderDirectory(kind);
+   const next=list.children[i];if(expanded){next.querySelector('.bookmarkToggle').focus({preventScroll:true});return}
+   const field=next.querySelector('[data-key="name"]');field.focus({preventScroll:true});field.scrollIntoView({block:'nearest'});
+  });
+  toggle.className='btn bookmarkToggle';toggle.setAttribute('aria-expanded',String(expanded));toggle.setAttribute('aria-controls',id);
+  form.id=id;form.hidden=!expanded;
+  summary.append(identity,controls);line.append(summary,form);
   for(const [key,label] of Object.entries(fields)){
    const field=el('label',label),input=el('input');input.value=row[key]||'';
-   input.oninput=()=>{row[key]=input.value;markLinks()};
-   field.append(input);line.append(field)
+   input.dataset.key=key;field.dataset.key=key;if(key==='link'||key==='image')input.inputMode='url';
+   input.oninput=()=>{row[key]=input.value;describe();markLinks()};
+   field.append(input);form.append(field)
   }
   for(const delta of [-1,1]){
    const move=button(delta<0?'↑':'↓',()=>{
     rows.splice(i+delta,0,...rows.splice(i,1));markLinks();renderDirectory(kind);
-    list.children[i+delta].scrollIntoView({block:'nearest'})
+    const moved=list.children[i+delta];moved.scrollIntoView({block:'nearest'});
+    const same=moved.querySelector('[data-direction="'+delta+'"]');
+    (same.disabled?moved.querySelector('.bookmarkToggle'):same).focus({preventScroll:true});
    });
-   move.disabled=!rows[i+delta];move.title=delta<0?'上移':'下移';controls.append(move)
+   move.type='button';move.dataset.direction=delta;move.disabled=!rows[i+delta];move.title=delta<0?'上移':'下移';move.setAttribute('aria-label',move.title);move.className='btn bookmarkMove';controls.append(move)
   }
   const remove=button('删除',()=>{
    if(row.name&&!confirm('移除「'+row.name+'」？保存修改后生效。'))return;
-   rows.splice(i,1);markLinks();renderDirectory(kind)
+   rows.splice(i,1);if(activeBookmark===row)activeBookmark=null;markLinks();renderDirectory(kind);
+   (list.children[Math.min(i,list.children.length-1)]?.querySelector('.bookmarkToggle')||$('addEntry')).focus()
   });
-  remove.disabled=rows.length===1;controls.append(remove);line.append(controls);list.append(line)
+  remove.disabled=rows.length===1;remove.className='btn dangerBtn';controls.append(toggle,remove);list.append(line)
  })
 }
 bind('addEntry',()=>{
- directory.rows.push({});markLinks();renderDirectory(active);$('entries').lastElementChild.querySelector('input').focus()
+ const row={};directory.rows.push(row);activeBookmark=row;markLinks();renderDirectory(active);$('entries').lastElementChild.querySelector('[data-key="name"]').focus()
 });
 $('saveDirectory').onclick=()=>run(async()=>{
  const kind=active;
@@ -219,6 +245,15 @@ $('workspace').addEventListener('input',e=>{
  if(['created','updated','autoUpdated'].includes(e.target.id))dateHint()
 });
 bind('new',()=>{if(!state)return;fillEditor();setPage('workspace');$('title').focus()});
+const narrowEditor=matchMedia('(max-width:790px)');
+function articleSettingsOpen(show,focus=false){
+ const writing=$('workspace').querySelector('.writing');
+ writing.classList.toggle('inspectorOpen',show);$('articleSettings').setAttribute('aria-expanded',String(show));
+ $('articleSettings').textContent=show?'返回正文':'文章设置';
+ if(focus){window.scrollTo(0,0);$(show?'articleInspectorTitle':'body').focus({preventScroll:true})}
+}
+narrowEditor.addEventListener('change',()=>articleSettingsOpen(false));
+bind('articleSettings',()=>articleSettingsOpen($('articleSettings').getAttribute('aria-expanded')!=='true',true));
 bind('focus',()=>{document.querySelector('.writing').classList.toggle('focusMode');$('body').focus()});
 async function save(asDraft){
  if(inSave)return;const data=form(),before=JSON.stringify(data);inSave=true;
@@ -275,6 +310,7 @@ function updateScene(){
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;updateScene()};
 function musicPanel(search){
  const panel=$('musicDialog');$('sourcePanel').hidden=!search;$('uploadPanel').hidden=search;$('musicNotice').hidden=true;
+ $('search').hidden=!search;$('add').hidden=search;panel.querySelector('.musicDialogBody').scrollTop=0;
  $('musicTitle').textContent=search?'搜索音乐':'添加音乐';
  if(!panel.open)panel.showModal();if(search)$('query').focus()
 }

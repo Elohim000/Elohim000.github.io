@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/gallery-ui.css">
 <link rel="stylesheet" href="/site-settings.css">
 <link rel="stylesheet" href="/nav-manage-ui.css">
+<link rel="stylesheet" href="/music-dialog-ui.css">
 <script defer src="/gallery-ui.js"></script>
 <script defer src="/music-manage-ui.js"></script>
 <script defer src="/site-settings-ui.js"></script>
@@ -36,7 +37,7 @@
  </section>
  <section id="workspace" hidden>
   <div class="bar boxHeader"><div class="bar"><button id="back" class="plain"><i data-ico="back"></i>文章库</button><span class="divider"></span><span id="filemeta" class="muted"></span></div>
-   <div class="bar buttons"><button id="articlePreview" class="plain" title="预览当前 Markdown，不会保存或构建整站"><i data-ico="eye"></i>预览</button><button id="draft" class="btn" title="只保存在本机，Ctrl + S">存草稿</button><button id="savePost" class="btn primary" title="保存到博客文章目录，不提交 Git"><i data-ico="save"></i>保存到博客</button></div>
+   <div class="bar buttons"><button id="articleSettings" class="btn articleSettingsToggle" aria-controls="articleInspector" aria-expanded="false">文章设置</button><button id="articlePreview" class="plain" title="预览当前 Markdown，不会保存或构建整站"><i data-ico="eye"></i>预览</button><button id="draft" class="btn" title="只保存在本机，Ctrl + S">存草稿</button><button id="savePost" class="btn primary" title="保存到博客文章目录，不提交 Git"><i data-ico="save"></i>保存到博客</button></div>
   </div>
   <div class="writing">
    <article class="editor surface">
@@ -45,8 +46,8 @@
     <textarea id="body" placeholder="从这里开始写作…&#10;&#10;支持 Markdown，可粘贴或拖入图片。" aria-label="Markdown 正文" spellcheck="false"></textarea>
     <div class="bar footnote"><span id="saved">未保存</span><span id="count">0 字</span><span>Markdown</span></div>
    </article>
-   <aside class="inspector surface">
-    <h3>文章设置</h3>
+   <aside class="inspector surface" id="articleInspector" aria-labelledby="articleInspectorTitle">
+    <div class="bar inspectorHeader"><h3 id="articleInspectorTitle" tabindex="-1">文章设置</h3></div>
     <div class="formGroup">
      <div class="categoryField"><div class="bar"><label for="category">分类</label><button id="newCategory" class="textAction"><i data-ico="plus"></i>新建分类</button></div><select id="category" aria-label="文章分类"></select></div>
      <label>标签<input id="tags" placeholder="多个标签以逗号分隔"></label>
@@ -82,8 +83,8 @@
  </section>
  <section id="directory" hidden>
   <div class="bar viewHeader"><div><h2 id="directoryTitle"></h2><p id="directoryHint"></p></div>
-   <div class="bar"><button class="btn" id="addEntry">＋ 添加条目</button><button class="btn primary" id="saveDirectory">保存修改</button></div>
   </div>
+  <div class="directoryActionBar bar"><span id="directoryStatus" role="status">没有未保存的修改</span><div class="bar"><button class="btn" id="addEntry">＋ 添加条目</button><button class="btn primary" id="saveDirectory">保存修改</button></div></div>
   <div id="entries"></div>
  </section>
  <section class="studio-feature" id="gallery" aria-label="相册" hidden></section>
@@ -102,26 +103,33 @@
  </section>
 </main>
 <input type="file" hidden id="picker" accept="image/png,image/jpeg,image/webp,image/gif">
-<dialog id="musicDialog" class="panelDialog">
- <div class="bar"><h3 id="musicTitle">添加音乐</h3><button class="iconBtn" id="closeMusic" aria-label="关闭"><i data-ico="x"></i></button></div>
+<dialog id="musicDialog" class="panelDialog studioMusicDialog" aria-labelledby="musicTitle">
+ <div class="bar musicDialogHead"><h3 id="musicTitle">添加音乐</h3><button class="btn musicDialogClose" id="closeMusic" type="button" aria-label="关闭"><i data-ico="x"></i></button></div>
+ <div class="musicDialogBody">
  <div id="sourcePanel" class="stack">
   <label>查找范围<select id="provider"><option value="jbsou">华语 MP3 · 煎饼搜</option><option value="metadata">华语等曲目信息 · LRCLIB</option><option value="audius">作者开放下载 · Audius（MP3 / PCM WAV）</option></select></label>
   <div class="pair"><label>歌名<input id="query" type="search" placeholder="小宇"></label><label>歌手<input type="search" id="singer" placeholder="蓝心羽"></label></div>
-  <button id="search" class="btn primary"><i data-ico="search"></i>搜索</button><p id="note">可查找歌名、歌手和时长。需要音频文件时请选择开放下载。</p><div id="hits"></div>
+  <p id="note">可查找歌名、歌手和时长。需要音频文件时请选择开放下载。</p><div id="hits"></div>
  </div>
  <div id="uploadPanel" class="stack">
   <label id="drop" class="drop"><i data-ico="upload"></i>拖入音频或点击选择文件<input type="file" id="audio" accept=".mp3,.flac,.wav,.m4a,.ogg"><small id="filename">MP3 / FLAC / WAV / M4A / OGG · 最多 90 MB</small></label>
   <div class="pair"><label>歌名<input id="name"></label><label>歌手<input id="artist"></label></div>
-  <label>歌词 · 可选 UTF-8 LRC<input type="file" accept=".lrc" id="lyrics"></label>
+  <label>歌词 · 可选 UTF-8 LRC<input type="file" accept=".lrc" class="musicDialogFile" id="lyrics"></label>
   <label>音乐封面<span class="bar fileRow"><input id="songCover" placeholder="默认使用首页封面"><button data-image="songCover" class="btn">上传</button></span></label>
   <label class="switch"><input type="checkbox" id="instrumental">纯音乐</label>
-  <button id="add" class="btn primary">复制文件并加入歌单</button>
  </div>
- <div class="dialogNotice" id="musicNotice" role="status" hidden></div>
+ </div>
+ <div class="musicDialogFoot musicDialogSingleAction">
+  <div class="dialogNotice" id="musicNotice" role="status" hidden></div>
+  <div class="musicDialogActions">
+   <button id="search" class="btn primary"><i data-ico="search"></i>搜索</button>
+   <button id="add" class="btn primary">复制文件并加入歌单</button>
+  </div>
+ </div>
 </dialog>
 <dialog id="modal"><div class="bar"><span id="renderInfo"></span><div class="bar"><a id="separate" target="_blank" rel="noopener noreferrer">新窗口查看 ↗</a><button id="close" class="btn">关闭</button></div></div><iframe id="frame" title="本地博客预览" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe></dialog>
 <dialog id="categoryDialog" class="panelDialog" aria-labelledby="categoryHeading">
- <div class="bar"><h3 id="categoryHeading">新建分类</h3><button id="cancelCategory" aria-label="关闭分类窗口"><i data-ico="x"></i></button></div>
+ <div class="bar"><h3 id="categoryHeading">新建分类</h3><button id="cancelCategory" type="button" class="btn dialogClose" aria-label="关闭"><i data-ico="x"></i></button></div>
  <label>分类名称<input id="categoryName" placeholder="例如：读书札记" maxlength="48" autocomplete="off"></label>
  <p id="categoryNotice" role="status">分类会留在本机。保存到博客后，Hexo 会为它生成分类页。</p>
  <div class="bar end"><button id="useCategory" class="btn primary">创建并选用</button></div>
@@ -131,6 +139,6 @@
  <p id="readerState" role="status">正在排版…</p>
  <iframe hidden id="paper" title="当前 Markdown 正文" sandbox="" referrerpolicy="no-referrer"></iframe>
 </dialog>
-<dialog id="confirm" class="panelDialog"><h3>还有未保存的修改</h3><p>离开这一页会放弃当前修改。</p><div class="bar"><button class="btn" id="keep">继续编辑</button><button class="btn primary" id="leave">放弃修改</button></div></dialog>
+<dialog id="confirm" class="panelDialog" aria-labelledby="discardHeading" aria-describedby="discardHint"><h3 id="discardHeading">还有未保存的修改</h3><p id="discardHint">离开这一页会放弃当前修改。</p><div class="bar discardActions"><button class="btn dangerBtn" id="leave">放弃修改</button><button class="btn primary" id="keep" autofocus>继续编辑</button></div></dialog>
 </body>
 </html>

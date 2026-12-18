@@ -22,11 +22,17 @@
   if(type==='text'){el.value=value||'';el.maxLength=150;el.required=true}
   return el;
  };
+ function closeIcon(){
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('class','icon');svg.setAttribute('aria-hidden','true');
+  path.setAttribute('d','m6 6 12 12M18 6 6 18');svg.append(path);return svg;
+ }
  function edit({index,track,rev,api,onSaved,notify,dirty}){
-  const dialog=node('dialog',null,'panelDialog songManageDialog');
+  const dialog=node('dialog',null,'panelDialog songManageDialog studioMusicDialog');
   dialog.setAttribute('aria-labelledby','songManageTitle');
-  const title=node('h3','编辑歌曲'),close=button('关闭','btn plain'),head=node('div',null,'bar spread');
+  const title=node('h3','编辑歌曲'),close=button(null,'iconBtn musicDialogClose'),head=node('header',null,'bar musicDialogHead');
   title.id='songManageTitle';
+  close.setAttribute('aria-label','关闭');close.title='关闭';close.append(closeIcon());
   head.append(title,close);
   const name=input(track.name),artist=input(track.artist),pair=node('div',null,'pair');
   name.autofocus=true;
@@ -34,6 +40,7 @@
   const cover=input('','file'),lyric=input('','file'),instrumental=input('','checkbox');
   cover.accept='image/jpeg,image/png,image/webp,image/gif';
   lyric.accept='.lrc';
+  cover.className=lyric.className='musicDialogFile';
   instrumental.checked=!!track.instrumental;
   const coverBox=node('div',null,'songManageCover formGroup');
   const coverPreview=node('img');
@@ -43,17 +50,19 @@
   coverBox.append(coverPreview,coverLabel);
   const lyricBox=node('div',null,'formGroup');
   const lyricHead=node('div',null,'bar spread');
-  const lyricStatus=node('small',null,'caption'),clear=button('清除歌词','btn plain');
+  const lyricStatus=node('small',null,'caption songManageLyricStatus'),clear=button('清除歌词','btn plain songManageClear');
+  lyricStatus.id='songManageLyricStatus';lyric.setAttribute('aria-describedby',lyricStatus.id);
   lyricHead.append(lyricStatus,clear);
   lyricBox.append(field('导入歌词（UTF-8 .lrc）',lyric),lyricHead);
   const instrumentalLabel=node('label',null,'switch');
   instrumentalLabel.append(instrumental,document.createTextNode('纯音乐'));
   const note=node('p',null,'dialogNotice');
   note.hidden=true;note.setAttribute('role','status');note.setAttribute('aria-live','polite');
-  const foot=node('div',null,'bar spread songManageFoot');
+  const body=node('div',null,'musicDialogBody songManageBody'),foot=node('footer',null,'musicDialogFoot'),actions=node('div',null,'bar musicDialogActions');
   const remove=button('从歌单移除','btn plain songManageRemove'),save=button('保存歌曲','btn primary');
-  foot.append(remove,save);
-  dialog.append(head,pair,coverBox,lyricBox,instrumentalLabel,note,foot);
+  body.append(pair,coverBox,lyricBox,instrumentalLabel);
+  actions.append(remove,save);foot.append(note,actions);
+  dialog.append(head,body,foot);
   let clearLyrics=false,working=false,confirmRemove=false,previewUrl='',coverPath;
   function message(text,error=false){
    note.hidden=!text;
@@ -143,6 +152,7 @@
   };
   document.body.append(dialog);
   dialog.showModal();
+  name.focus({preventScroll:true});
  }
  let drag=null;
  function clearDrag(){

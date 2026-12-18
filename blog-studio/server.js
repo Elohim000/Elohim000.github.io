@@ -61,7 +61,7 @@ async function start(opts={}){
    const path=new URL(req.url,origin).pathname;
    if(req.method==='GET'){
     if(path==='/')return respond(res,200,read(p.join(__dirname,'index.html')).replace('__STUDIO_KEY__',token),'text/html; charset=utf-8');
-    if(['/style.css','/app.js','/reader.css','/studio.svg','/studio.ico','/gallery-ui.js','/gallery-ui.css','/site-settings.css','/nav-manage-ui.css','/music-manage-ui.js','/site-settings-ui.js','/nav-manage-ui.js'].includes(path))return sendFile(req,res,p.join(__dirname,path.slice(1)));
+    if(['/style.css','/app.js','/reader.css','/studio.svg','/studio.ico','/gallery-ui.js','/gallery-ui.css','/site-settings.css','/nav-manage-ui.css','/music-dialog-ui.css','/music-manage-ui.js','/site-settings-ui.js','/nav-manage-ui.js'].includes(path))return sendFile(req,res,p.join(__dirname,path.slice(1)));
     if(path==='/fonts/elo-sea-cover-serif.woff2')return sendFile(req,res,within(site.base,'fonts','elo-sea-cover-serif.woff2'));
     if(path.startsWith('/img/')&&/\.(?:png|jpe?g|webp|gif)$/i.test(path)){
      return sendFile(req,res,site.resolveImage(decodeURIComponent(path)))

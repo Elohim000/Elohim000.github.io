@@ -1,4 +1,42 @@
-.nav-manage .viewHeader { gap: 14px 26px; }
+.nav-manage .viewHeader { margin-bottom: 15px; }
+.nav-manage .nav-save-bar {
+  position: sticky;
+  top: var(--mast-height, 73px);
+  z-index: 5;
+  min-height: 48px;
+  gap: 6px 12px;
+  padding: 6px 12px;
+  margin-bottom: 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--paper);
+  box-shadow: 0 2px 7px #223b5012;
+}
+.nav-manage .nav-save-bar .buttons { gap: 7px; }
+.nav-manage .nav-save-bar .btn { min-height: 34px; padding: 6px 12px; font-size: 13px; }
+.nav-manage .nav-save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--slate);
+  white-space: nowrap;
+  font-size: 12px;
+}
+.nav-manage .nav-save-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.nav-manage .nav-save-status[data-state=dirty]::before { background: #ae6b27; }
+.nav-manage .nav-save-status[data-state=saving]::before { background: var(--blue); }
+.nav-manage .manage-list :is(input,select,button) { scroll-margin-top: calc(var(--mast-height, 73px) + 63px); }
+@media (max-width: 365px) {
+  .nav-manage .nav-save-bar { flex-wrap: wrap; justify-content: end; }
+  .nav-manage .nav-save-status { margin-right: auto; }
+  .nav-manage .nav-save-bar .btn { padding-inline: 8px; }
+}
 .nav-manage .manage-panel { padding: clamp(14px, 3vw, 28px); }
 .nav-manage .manage-help { color: var(--slate); margin: 0 0 17px; }
 .nav-manage .manage-list { display: grid; gap: 9px; list-style: none; padding: 0; margin: 0; }

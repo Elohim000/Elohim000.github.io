@@ -1,5 +1,5 @@
 .studio-settings-bar,.studio-settings-section,.studio-settings-note{min-width:0}
-.studio-settings-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+
 .studio-settings-bar h2,.studio-settings-section h3{margin:0;line-height:1.2}
 .studio-settings-bar .primary,.studio-settings-section .secondary,.studio-settings-section .quiet{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:.55rem .72rem;border-radius:9px;border:1px solid transparent;cursor:pointer}
 .studio-settings-bar .primary{background:#275e73;color:#fff;font-weight:650;border-color:#275e73}
@@ -36,6 +36,34 @@
 @media(max-width:690px){.studio-settings-card-layout{grid-template-columns:1fr}.studio-settings-card-layout>div:first-child{max-width:26rem}}
 @media(max-width:410px){.studio-settings-grid{grid-template-columns:1fr}.studio-settings-section{padding:.8rem}.studio-settings-link-row{padding:.4rem}}
 
-.studio-settings-markdown-tools{display:flex;align-items:center;gap:.5rem;margin:.7rem 0}
 .studio-settings-markdown{display:block;width:100%;box-sizing:border-box;min-height:16rem;padding:.85rem 1rem;resize:vertical;border:1px solid var(--line,#c3d7df);border-radius:.65rem;color:inherit;background:var(--bg,transparent);font: .9rem/1.7 Consolas,"Microsoft YaHei",monospace;tab-size:4}
 .studio-settings-editor[inert]{opacity:.7}
+
+/* The tide-line toolbar stays visible while the document itself owns scrolling. */
+.studio-settings-bar{position:sticky;z-index:4;top:var(--mast-height,73px);margin:0 0 1rem;padding:.78rem 0 .32rem;border-bottom:1px solid var(--line,#c3d7df);background:var(--bg,#f5f8fa)}
+.studio-settings-bar-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(.6rem,2vw,1.5rem)}
+.studio-settings-wordmark{line-height:1;white-space:nowrap}
+.studio-settings-wordmark h2{font-family:var(--serif,Georgia,serif);font-weight:600;font-size:clamp(1.22rem,2.15vw,1.65rem);letter-spacing:.015em}
+.studio-settings-kicker{display:block;color:var(--blue,#22678e);font-size:.59rem;font-weight:700;letter-spacing:.14em;margin:0 0 .2rem}
+.studio-settings-actions{display:flex;gap:.35rem;align-items:center;justify-content:flex-end}
+.studio-settings-bar button[hidden],.studio-settings-bar input[hidden],.studio-settings-editor [role=tabpanel][hidden]{display:none!important}
+.studio-settings-actions .secondary{display:inline-flex;white-space:nowrap;padding:.5rem .55rem;border:1px solid var(--line,#c3d7df);border-radius:8px;background:var(--paper,#fff);cursor:pointer;color:inherit}
+.studio-settings-actions .secondary:hover:not(:disabled){color:var(--blue,#22678e);border-color:currentColor}
+.studio-settings-tabs{display:flex;gap:.2rem;align-items:center;padding:.2rem;background:var(--soft,#eaf3f8);border:1px solid var(--line,#c3d7df);border-radius:9px;width:max-content;max-width:100%}
+.studio-settings-tab{display:inline-flex;align-items:center;gap:.38rem;padding:.42rem .58rem;border:1px solid transparent;border-radius:7px;white-space:nowrap;background:transparent;color:var(--slate,#526a7c);font-size:.84rem;cursor:pointer}
+.studio-settings-tab[aria-selected=true]{background:var(--paper,#fff);border-color:var(--line,#c3d7df);color:var(--blue,#22678e);box-shadow:0 1px 2px #1f414911;font-weight:650}
+.studio-settings-tab-mark{width:.37rem;height:.37rem;border-radius:50%;background:transparent}
+.studio-settings-tab.has-draft .studio-settings-tab-mark{background:#c18b49}
+.studio-settings-bar .studio-settings-note{min-height:1.5em;margin:.38rem 0 0;font-size:.79rem}
+.studio-settings-bar .studio-settings-note.has-draft{color:var(--blue,#22678e)}
+.studio-settings-bar button:focus-visible{outline:2px solid var(--blue,#22678e);outline-offset:2px}
+.studio-settings-markdown-label{display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin:1rem 0 .45rem;font-size:.86rem;font-weight:650}
+.studio-settings-markdown-label span{font-size:.8rem;font-weight:400;color:var(--muted,inherit)}
+.studio-settings-markdown{field-sizing:content;min-block-size:clamp(17rem,48vh,38rem);resize:vertical}
+@supports(field-sizing:content){.studio-settings-markdown{resize:none}}
+@media(max-width:690px){
+ .studio-settings-bar-row{grid-template-columns:auto 1fr;gap:.45rem .55rem}
+ .studio-settings-actions{grid-row:2;grid-column:1/-1;justify-content:flex-start}
+ .studio-settings-tabs{justify-self:end}
+}
+@media(max-width:385px){.studio-settings-wordmark h2{font-size:1.08rem}.studio-settings-tab{font-size:.76rem;padding:.35rem .4rem}.studio-settings-actions .secondary,.studio-settings-bar .primary{font-size:.8rem;padding:.45rem .5rem}}
