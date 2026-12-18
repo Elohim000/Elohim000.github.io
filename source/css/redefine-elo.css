@@ -77,17 +77,33 @@ html .navbar-container>.navbar-drawer {
 .navbar-container .navbar-content .desktop .navbar-list {gap:clamp(7px,1.25vw,20px)}
 .navbar-container .navbar-content .desktop .navbar-item>a i:not(.fa-chevron-down) {display:none}
 .navbar-container .navbar-content .desktop .navbar-item>a .fa-chevron-down {font-size:.65em;opacity:.82}
+/* Let short desktop menus size to their contents; animate visibility, not height. */
 html body header.navbar-container .navbar-content .right .desktop .navbar-list .navbar-item .sub-menu {
   min-width:118px;
+  max-height:none;
+  height:auto;
+  margin:0;
+  padding:6px;
+  overflow:visible;
+  visibility:hidden;
+  opacity:0;
+  pointer-events:none;
+  transform:translate(-50%,-4px);
+  transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s;
   text-shadow:none;
   border-radius:12px;
   background:var(--elo-nav-surface);
+  box-shadow:0 8px 24px #10263e24,inset 0 0 0 1px var(--elo-nav-divider);
 }
 html body header.navbar-container .navbar-content .right .desktop .navbar-list .navbar-item:is(:hover,:focus-within) .sub-menu {
-  max-height:min(65vh,500px);
-  overflow-y:auto;
-  padding:6px;
-  box-shadow:0 8px 24px #10263e24,inset 0 0 0 1px var(--elo-nav-divider);
+  visibility:visible;
+  opacity:1;
+  pointer-events:auto;
+  transform:translate(-50%,0);
+  transition-delay:0s;
+}
+@media(prefers-reduced-motion:reduce) {
+  html body header.navbar-container .navbar-content .right .desktop .navbar-list .navbar-item .sub-menu {transition:none}
 }
 html body header.navbar-container .navbar-content .right .desktop .navbar-list .navbar-item .sub-menu li a {
   padding:8px 14px;

@@ -155,7 +155,7 @@ cdn:
 inject:
   enable: true
   head:
-    - '<link rel="stylesheet" href="/css/redefine-elo.css?v=20261218">'
+    - '<link rel="stylesheet" href="/css/redefine-elo.css?v=20261218-nav2">'
     - '<script defer src="/js/redefine-elo-nav.js"></script>'
     - '<script defer src="/js/redefine-elo-home.js"></script>'
     - '<link rel="stylesheet" href="/css/redefine-elo-toc.css">'
