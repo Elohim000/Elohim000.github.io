@@ -34,7 +34,9 @@ jobs:
         run: npm ci
 
       - name: Build Hexo
-        run: npx hexo generate
+        run: |
+          node .github/scripts/patch-redefine-version-check.cjs
+          npx hexo generate
 
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4
