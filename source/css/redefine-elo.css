@@ -13,54 +13,6 @@
    a lifted ocean accent, shared by the actual native hover and pager rules. */
 html.dark {--primary-color:#8cc9e4}
 
-html .navbar-container {
-  --elo-nav-ink:#233d4b;
-  --elo-nav-accent:#174968;
-  --elo-nav-focus:#246c8d;
-  --elo-nav-surface:#f4f8fa;
-  --elo-nav-glass:rgba(18,43,67,.25);
-  --elo-nav-divider:rgba(43,73,91,.16);
-  --elo-nav-glass-divider:rgba(240,250,255,.24);
-  background:var(--elo-nav-surface);
-  -webkit-backdrop-filter:none;
-  backdrop-filter:none;
-  box-shadow:inset 0 -1px var(--elo-nav-divider);
-}
-html.dark .navbar-container {
-  --elo-nav-ink:#dce7ee;
-  --elo-nav-accent:#bfe7f7;
-  --elo-nav-focus:var(--primary-color);
-  --elo-nav-surface:#192634;
-  --elo-nav-glass:rgba(14,26,43,.24);
-  --elo-nav-divider:rgba(184,213,233,.16);
-  --elo-nav-glass-divider:rgba(218,235,247,.2);
-}
-body:not(.navbar-shrink):not(.navbar-drawer-show) .navbar-container:has(>.has-home-banner) {
-  --elo-nav-ink:#f9fcff;
-  --elo-nav-accent:#ffffff;
-  --elo-nav-focus:#fff;
-  --primary-color:#f9fcff;
-  background:var(--elo-nav-glass);
-  text-shadow:0 1px 3px #0b1e35d9;
-  -webkit-backdrop-filter:blur(13px) saturate(120%);
-  backdrop-filter:blur(13px) saturate(120%);
-  box-shadow:inset 0 -1px var(--elo-nav-glass-divider);
-}
-body:not(.navbar-shrink):not(.navbar-drawer-show) .navbar-container:has(>.has-home-banner) .search-popup-trigger i {color:var(--elo-nav-ink)!important}
-html .navbar-container>.navbar-drawer {
-  background:var(--elo-nav-surface);
-  color:var(--elo-nav-ink);
-}
-.navbar-container .navbar-content .left .logo-title,
-.navbar-container .navbar-content .left .logo-title h1 {
-  font-family:var(--elo-wordmark);
-  font-size:clamp(1.45rem,2.15vw,1.9rem);
-  font-weight:580;
-  line-height:1.2;
-  letter-spacing:.018em;
-  white-space:nowrap;
-  color:var(--elo-nav-ink);
-}
 .home-banner-container .elo-site-wordmark {
   display:block;
   max-width:calc(100vw - 34px);
@@ -74,9 +26,6 @@ html .navbar-container>.navbar-drawer {
 }
 .home-banner-container .description>p {text-shadow:0 2px 7px #142e4d9c}
 
-.navbar-container .navbar-content .desktop .navbar-list {gap:clamp(7px,1.25vw,20px)}
-.navbar-container .navbar-content .desktop .navbar-item>a i:not(.fa-chevron-down) {display:none}
-.navbar-container .navbar-content .desktop .navbar-item>a .fa-chevron-down {font-size:.65em;opacity:.82}
 /* Mirror the native Redefine dropdown when navigating with the keyboard. */
 .navbar-container .right .desktop .navbar-list .navbar-item:focus-within .sub-menu {
   max-height:500px;
@@ -88,51 +37,11 @@ html .navbar-container>.navbar-drawer {
   margin-bottom:5px;
   box-shadow:var(--redefine-box-shadow);
 }
-#elo-mobile-navbar ul li>:is(a,[navbar-data-toggle]) {font-size:1.1rem;font-weight:500;min-height:42px}
-.navbar-container .navbar-content .desktop .navbar-item>a {
-  display:flex;
-  align-items:center;
-  gap:.36em;
-  min-height:36px;
-  padding-inline:6px;
-  border-radius:8px;
-  white-space:nowrap;
-  color:var(--elo-nav-ink);
-}
-.navbar-container .navbar-content .desktop .navbar-item>a i,
-.navbar-container .navbar-content .desktop .navbar-item.search i,
-.navbar-container .navbar-content .mobile [data-elo-nav-action] i {color:inherit}
-.navbar-container .navbar-content .desktop .navbar-item>a:is(.active,:hover,:focus-visible) {color:var(--elo-nav-accent)}
-.navbar-container .navbar-content .desktop .navbar-item.search {
-  margin-left:8px;
-  color:var(--elo-nav-ink);
-}
-.navbar-container .navbar-content .mobile [data-elo-nav-action] {color:var(--elo-nav-ink)}
-.navbar-container .navbar-content .mobile .navbar-bar-middle,
-.navbar-container .navbar-content .mobile .navbar-bar-middle::before,
-.navbar-container .navbar-content .mobile .navbar-bar-middle::after {background:var(--elo-nav-ink)}
-.navbar-drawer-show .navbar-container .navbar-content .mobile .navbar-bar-middle {background:transparent}
-.navbar-container .navbar-content .desktop .navbar-item>a:focus-visible::after {
-  opacity:1;
-  transform:translate3d(-50%,0,0);
-}
-.navbar-container :is(.logo-title,.navbar-item>a,[data-elo-nav-action],.navbar-drawer a):focus-visible {
-  outline:2px solid var(--elo-nav-focus);
-  outline-offset:3px;
-  border-radius:8px;
-}
-
 /* Use two genuine local sources through Redefine's fixed wrapper. Its own
    scroll handler still blurs that wrapper; changes below only frame the art. */
 .home-banner-background {background-color:#548aac}
 html.dark .home-banner-background {background-color:#2b455d}
 @media(max-width:768px) {
-  .navbar-container .navbar-content .mobile [data-elo-nav-action] {
-    width:41px;
-    height:41px;
-    margin-left:3px;
-  }
-  .navbar-container .navbar-content .mobile [data-elo-nav-action]:first-child {margin-left:0}
   .home-banner-background img:first-of-type {object-position:65% center}
   .home-banner-background img:last-of-type {object-position:40% center}
 }
