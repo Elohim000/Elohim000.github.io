@@ -10,7 +10,7 @@
   <rights>All rights reserved 2026, Elohim000</rights>
   <subtitle>即使没有太阳，我的心中依旧天光乍现。</subtitle>
   <title>Elohim的小屋</title>
-  <updated>2026-12-18T11:05:50.207Z</updated>
+  <updated>2026-12-18T11:36:44.748Z</updated>
   <entry>
     <author>
       <name>Elohim000</name>
@@ -22,21 +22,7 @@
     <published>2026-08-31T14:39:00.000Z</published>
     <summary>从六月期末考完，到八月最后一天，我再也无法逃避焦虑。</summary>
     <title>悬而未决的事物</title>
-    <updated>2026-12-18T11:05:50.207Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Elohim000</name>
-    </author>
-    <category term="笔记" scheme="https://elohim000.github.io/categories/%E7%AC%94%E8%AE%B0/"/>
-    <category term="笔记" scheme="https://elohim000.github.io/tags/%E7%AC%94%E8%AE%B0/"/>
-    <category term="大学物理" scheme="https://elohim000.github.io/tags/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86/"/>
-    <id>https://elohim000.github.io/2026/05/31/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86%E4%B8%8A/</id>
-    <link href="https://elohim000.github.io/2026/05/31/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86%E4%B8%8A/"/>
-    <published>2026-05-31T16:00:00.000Z</published>
-    <summary>整理我的大学物理上的学习笔记</summary>
-    <title>大学物理上</title>
-    <updated>2026-06-04T16:00:00.000Z</updated>
+    <updated>2026-12-18T11:36:44.748Z</updated>
   </entry>
   <entry>
     <author>
@@ -58,13 +44,13 @@
     </author>
     <category term="笔记" scheme="https://elohim000.github.io/categories/%E7%AC%94%E8%AE%B0/"/>
     <category term="笔记" scheme="https://elohim000.github.io/tags/%E7%AC%94%E8%AE%B0/"/>
-    <category term="移动机器人" scheme="https://elohim000.github.io/tags/%E7%A7%BB%E5%8A%A8%E6%9C%BA%E5%99%A8%E4%BA%BA/"/>
-    <id>https://elohim000.github.io/2026/05/17/mobile_robotics/</id>
-    <link href="https://elohim000.github.io/2026/05/17/mobile_robotics/"/>
-    <published>2026-05-17T16:00:00.000Z</published>
-    <summary>分享我复习时做的移动机器人系统思维导图。</summary>
-    <title>移动机器人复习思维导图</title>
-    <updated>2026-05-18T16:00:00.000Z</updated>
+    <category term="大学物理" scheme="https://elohim000.github.io/tags/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86/"/>
+    <id>https://elohim000.github.io/2026/05/31/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86%E4%B8%8A/</id>
+    <link href="https://elohim000.github.io/2026/05/31/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86%E4%B8%8A/"/>
+    <published>2026-05-31T16:00:00.000Z</published>
+    <summary>整理我的大学物理上的学习笔记</summary>
+    <title>大学物理上</title>
+    <updated>2026-06-04T16:00:00.000Z</updated>
   </entry>
   <entry>
     <author>
@@ -79,6 +65,20 @@
     <summary>分享我复习时做的运动控制系统思维导图。</summary>
     <title>运动控制系统复习思维导图</title>
     <updated>2026-05-17T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Elohim000</name>
+    </author>
+    <category term="笔记" scheme="https://elohim000.github.io/categories/%E7%AC%94%E8%AE%B0/"/>
+    <category term="笔记" scheme="https://elohim000.github.io/tags/%E7%AC%94%E8%AE%B0/"/>
+    <category term="移动机器人" scheme="https://elohim000.github.io/tags/%E7%A7%BB%E5%8A%A8%E6%9C%BA%E5%99%A8%E4%BA%BA/"/>
+    <id>https://elohim000.github.io/2026/05/17/mobile_robotics/</id>
+    <link href="https://elohim000.github.io/2026/05/17/mobile_robotics/"/>
+    <published>2026-05-17T16:00:00.000Z</published>
+    <summary>分享我复习时做的移动机器人系统思维导图。</summary>
+    <title>移动机器人复习思维导图</title>
+    <updated>2026-05-18T16:00:00.000Z</updated>
   </entry>
   <entry>
     <author>
